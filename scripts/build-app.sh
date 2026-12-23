@@ -177,5 +177,6 @@ cat <<MSG
   1. 系统设置 → 隐私与安全性 → 完全磁盘访问权限 → 点「+」加入 $DEST 并勾选
      （可执行：open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"）
      然后：launchctl kickstart -k gui/\$(id -u)/com.mars.davie-01.BookmarkSync.sync
-  2. Chrome 打开 chrome://extensions → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择 $ROOT/extension
+  2. 从 Chrome 应用商店安装扩展：https://chromewebstore.google.com/detail/eikjhejilbjkpaldcigpmeebhnpcgbmi
+     （调试源码时：打开 chrome://extensions → 开启「开发者模式」→「加载已解压的扩展程序」→ 选择 ${ROOT}/extension）
 MSG

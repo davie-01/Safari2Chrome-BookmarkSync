@@ -41,5 +41,7 @@ jobs:
             (Before macOS 15, right-click → Open worked; Sequoia removed that shortcut.)
 
             Then give BookmarkSync **Full Disk Access** (System Settings → Privacy & Security) so it can
-            read Safari's bookmarks, and load `bookmarksync-extension-*.zip` as an unpacked extension
-            in each browser (chrome://extensions → Developer mode → Load unpacked).
+            read Safari's bookmarks, and install the extension in each browser from the
+            [Chrome Web Store](https://chromewebstore.google.com/detail/eikjhejilbjkpaldcigpmeebhnpcgbmi).
+            To install it by hand instead, unzip `bookmarksync-extension-*.zip` and load that directory
+            (chrome://extensions → Developer mode → Load unpacked).
