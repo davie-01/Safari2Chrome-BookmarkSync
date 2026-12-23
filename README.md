@@ -2,7 +2,7 @@
 
 在一台 Mac 上同步 **Safari** 与 **Chrome / Edge / Brave / Vivaldi / Arc** 等 Chromium 浏览器的书签。本机运行，不上传任何数据，不需要账号。
 
-[English](README.en.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [隐私政策](PRIVACY.md)
+[Chrome 应用商店](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [English](README.en.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [隐私政策](PRIVACY.md)
 
 ---
 
@@ -58,13 +58,13 @@ Safari 的书签文件受系统保护。打开 **系统设置 → 隐私与安�
 
 ### 3. 装浏览器扩展
 
-从 Release 下载 `bookmarksync-extension-x.y.z.zip` 解压，或直接用仓库里的 `extension/` 目录，然后：
-
-浏览器地址栏打开 `chrome://extensions` → 打开右上角「开发者模式」→「加载已解压的扩展程序」→ 选择这个目录。
-
-扩展 ID 是固定的（`eikjhejilbjkpaldcigpmeebhnpcgbmi`，和 Chrome 应用店版本相同），换机器、重装都不变。1.0.1 之前的版本用的是 `dllnilcheahcklaiheddleegbdalbcjn`，App 仍然允许它连接；从新版本的 `extension/` 重新加载后，ID 会变成新的。
+扩展已上架 Chrome 应用商店，打开 **[BookmarkSync — 书签本机同步](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi)**，点「添加至 Chrome」即可。Edge、Brave、Vivaldi、Arc 等 Chromium 浏览器也可以从这个页面安装（Edge 需要先按提示允许来自其他应用商店的扩展）。
 
 多个浏览器就在每个浏览器里各装一次；同一浏览器的多个用户配置也各装一次，它们在 BookmarkSync 里是各自独立的端。
+
+**手动安装（打不开应用商店，或需要调试源码时）**：从 Release 下载 `bookmarksync-extension-x.y.z.zip` 解压，或直接用仓库里的 `extension/` 目录。浏览器地址栏打开 `chrome://extensions` → 打开右上角「开发者模式」→「加载已解压的扩展程序」→ 选择这个目录。
+
+扩展 ID 是固定的（`eikjhejilbjkpaldcigpmeebhnpcgbmi`，和 Chrome 应用商店版本相同），换机器、重装都不变。1.0.1 之前的版本用的是 `dllnilcheahcklaiheddleegbdalbcjn`，App 仍然允许它连接；从新版本的 `extension/` 重新加载后，ID 会变成新的。
 
 ## 用法
 

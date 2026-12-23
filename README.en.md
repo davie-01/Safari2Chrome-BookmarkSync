@@ -2,7 +2,7 @@
 
 Keeps bookmarks in step between **Safari** and Chromium browsers — **Chrome, Edge, Brave, Vivaldi, Arc** — on one Mac. Everything happens locally: no server, no account, nothing uploaded.
 
-[中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) (Chinese) · [Privacy](PRIVACY.md)
+[Chrome Web Store](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) (Chinese) · [Privacy](PRIVACY.md)
 
 ---
 
@@ -58,11 +58,13 @@ Since 1.0.0 the script installs into `/Applications`. A copy left in `~/Applicat
 
 ### 3. The browser extension
 
-Download `bookmarksync-extension-x.y.z.zip` from the release and unzip it, or use the `extension/` directory from this repository. Then, in the browser: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick that directory.
-
-The extension ID is fixed (`eikjhejilbjkpaldcigpmeebhnpcgbmi`, the same as the Chrome Web Store version), so it survives reinstalls. Versions before 1.0.1 used `dllnilcheahcklaiheddleegbdalbcjn`; the app still lets that ID in, and reloading from a newer `extension/` switches to the new one.
+The extension is on the Chrome Web Store: open **[BookmarkSync](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi)** and press **Add to Chrome**. Edge, Brave, Vivaldi, Arc and other Chromium browsers can install it from the same page (Edge first asks you to allow extensions from other stores).
 
 Install it once per browser, and once per profile — each profile is its own endpoint.
+
+**Installing by hand** (if you can't reach the store, or want to work on the source): download `bookmarksync-extension-x.y.z.zip` from the release and unzip it, or use the `extension/` directory from this repository. Then, in the browser: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick that directory.
+
+The extension ID is fixed (`eikjhejilbjkpaldcigpmeebhnpcgbmi`, the same as the Chrome Web Store version), so it survives reinstalls. Versions before 1.0.1 used `dllnilcheahcklaiheddleegbdalbcjn`; the app still lets that ID in, and reloading from a newer `extension/` switches to the new one.
 
 ## Using it
 
