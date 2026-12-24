@@ -1,121 +1,93 @@
-# 隐私政策 / Privacy Policy
+# BookmarkSync 隐私政策 / Privacy Policy
 
-**生效日期 / Effective date：2026-10-14**
-
----
+2026-12-24 · Chrome 1.0.2 (Mac 本机版 / local only), BookmarkSync 1.2.0, [官网 / Website](https://bookmarksync.vvanlab.com/) · [English](#english)
 
 ## 中文
 
-### 一句话
+### 本机使用与跨设备同步
 
-BookmarkSync 不收集、不上传、不共享任何数据。没有服务器，没有账号，没有统计和遥测。所有处理都在你自己的电脑上完成。
+在 Mac 上仅使用本机同步，无需账号。Chrome 扩展通过原生消息与同机的 BookmarkSync 应用交换书签、浏览器类型和版本、随机生成的浏览器配置标识、同步设置与操作结果。这些本机操作不会把书签传到 BookmarkSync 云端。1.0.2 版扩展仅支持本机模式。iCloud、浏览器内置同步和系统备份受你各自的设置控制。
 
-### 扩展会访问什么
+1.2.0 的云端同步默认关闭。Windows 可使用扩展直连。在 Mac 上，你可以让配套应用协调 Safari 和已连接的浏览器，也可以断开 Mac 后台，让当前 Chrome 配置独立连接云端。本机和云端功能可以分别开关。
 
-- **本浏览器的书签**（读取和写入）。这是扩展的唯一用途：把这个浏览器的书签与同一台电脑上的 Safari 及其他浏览器保持一致。
+### 书签内容和恢复密钥
 
-### 这些数据去了哪里
+为比较、预览和应用更改，扩展读取书签树，处理书签栏和其他书签中的标题、网址、文件夹、顺序和同步标识。Mac 应用处理 Safari 的对应范围。商店中的网络记录和网站内容类别涵盖已保存的网址、标题和链接。我们不读取浏览历史、访问时间、网页正文、浏览器保存的密码或个人邮件，也不跟踪鼠标、按键或浏览行为。
 
-书签数据只在**同一台电脑的两个进程之间**传递：
+网页注册只创建账号。在首台客户端生成并另存恢复密钥后，客户端建立加密的空库。首次合并需先预览并确认。后续同步书签时，客户端使用 AES-256-GCM 在设备上加密后再上传。服务器保存账号所对应的最新加密快照、版本和大小。恢复密钥不会上传给服务端。只有持有密钥的设备能解密书签，管理员无法代为恢复。重设密码也无法找回密钥。
 
-```
-浏览器扩展  ──Chrome 原生消息通信──▶  BookmarkSync.app（你安装在本机的配套程序）
-                                      └─▶ 读写本机 Safari 书签文件
-```
+### 账号、订阅与连接信息
 
-**数据不会离开你的电脑。** 扩展不发起任何网络请求，不包含任何第三方代码、分析工具或广告 SDK。你可以在源码中核实这一点。
+注册、登录、管理账号和同步时，客户端或官网通过 HTTPS 与 bookmarksync.vvanlab.com 通信。服务器为验证身份处理用户名、密码、邮箱、验证码、设备类型和会话凭证。数据库保存密码的加盐 scrypt 验证值和会话令牌摘要。网站使用必要的 HttpOnly 登录 Cookie，并在本地保存深浅色偏好。普通网页会话最长 7 天，管理会话 1 小时，客户端令牌 30 天。
 
-### 本机存储了什么
+服务记录套餐、试用或订阅期限、兑换或邀请状态、密文用量、登录和同步时间及必要的审计信息，用于校验权限、限制容量和防止滥用。当前不处理银行卡或在线付款。服务器和网络代理会接触 IP 地址、请求时间、频率和流量大小，可能保留连接日志。商店的「位置」指连接所需的 IP 地址，不涉及 GPS 定位。
 
-| 位置 | 内容 | 保留 |
-| --- | --- | --- |
-| 浏览器的 `chrome.storage` | 一个随机生成的端标识（用于区分不同浏览器和用户配置）、同步设置 | 直到卸载扩展 |
-| `~/Library/Application Support/BookmarkSync/` | 同步状态、书签映射、设置、Safari 书签备份 | 备份默认保留 30 天，且至少保留最近 10 份 |
-| `~/Library/Logs/BookmarkSync/` | 运行日志（记录同步操作，不含书签内容的完整副本） | 默认 30 天 |
+### 设备存储与 Chrome 权限
 
-保留天数可以在 App 的「高级」页自行调整。
+bookmarks 用于读取书签、监听更改并执行合并。nativeMessaging 用于与 Mac 配套应用通信。storage 用于在当前配置中保存标识、选项、预览及直连模式最近一次写入前的备份。alarms 用于后台重连或定时检查。直连登录时申请的可选站点权限仅限 https://bookmarksync.vvanlab.com/*。扩展不向网页注入脚本，不加载远程可执行代码。
 
-### 权限为什么需要
+直连模式在 IndexedDB 中保存不可导出的加密密钥、会话和同步基线。Mac 用系统钥匙串保存密钥和令牌，在 ~/Library/Application Support/BookmarkSync/ 保存设置、映射、同步基线和 Safari 备份，在 ~/Library/Logs/BookmarkSync/ 保存运行日志。Safari 备份默认保留 30 天且至少 10 份，日志默认保留 30 天，可在高级设置中调整。设备上的书签、基线和备份可能包含明文，请保护设备和导出的文件。
 
-| 权限 | 用途 |
-| --- | --- |
-| `bookmarks` | 读取本浏览器书签以比较差异，并把其他端的改动写入。这是扩展的核心功能，没有它无法工作。 |
-| `nativeMessaging` | 与本机的 BookmarkSync.app 通信。同步引擎和 Safari 书签读写都在那个程序里，浏览器扩展本身无法访问 Safari 的文件。 |
-| `storage` | 保存本端标识和同步设置。 |
-| `alarms` | 在书签变动后延迟几秒触发同步，避免频繁操作时反复执行。 |
+### 服务提供商与有限使用
 
-扩展没有申请 `tabs`、`host_permissions`、`<all_urls>` 等任何访问网页内容的权限，也不注入任何脚本到你浏览的页面。
+我们使用阿里云托管服务运行官网和同步服务器，使用阿里云邮件推送发送注册、邮箱绑定或密码重置所需的验证码。邮件服务会处理收件地址和验证码，验证码 15 分钟内有效。我们仅在提供相应功能、维护安全或依法必须时，按需要提供相应数据。授权人员仅在用户明确同意查看特定数据、处理安全事件、履行法定义务或内部使用匿名汇总数据等允许的情况下查阅相关信息。
 
-### 如何彻底删除
+BookmarkSync 对用户数据的使用和转移遵守 Chrome 应用商店用户数据政策，包括「有限使用」要求。数据仅用于书签同步及其必要的账号、验证邮件、订阅与安全运维。我们不出售数据，不向无关第三方提供数据，也不将数据用于广告、信用评估或贷款。扩展没有广告、第三方分析 SDK 或遥测。
 
-1. 在浏览器的扩展页面移除本扩展（会清除 `chrome.storage` 里的数据）。
-2. 在 BookmarkSync.app 的「高级」页点「卸载…」，它会移除后台服务、各浏览器的连接配置、同步状态、备份、日志和偏好设置。
+### 暂停、退出与注销
 
-### 政策变更
+关闭云端开关将暂停同步并保留账号和数据。试用或订阅到期后，云同步暂停，账号和云端密文保留。本机同步不受影响。退出直连账号会清除本机的云端会话、密钥、基线及内置写入前备份，并尝试撤销服务器会话。离线退出时，服务器会话可能保留到被撤销或过期。退出账号和卸载客户端均不会自动注销账号。
 
-本文件的任何修改都会体现在仓库的提交历史中，可随时查阅。如果未来处理方式发生实质变化，会在发布说明中明确告知。
+你可以在用户中心管理邮箱、密码和登录会话，或注销账号以删除在线账号、会话、订阅和当前加密快照。运维备份与必要的审计记录独立保留。注销不会远程清除各设备上的书签或已导出的文件。需要清理本机数据时请分别移除扩展、卸载 Mac 配套应用并妥善处理自己的备份。
 
-### 联系方式
+### 联系与更新
 
-通过 GitHub Issues 反馈：<https://github.com/davie-01/Safari2Chrome-BookmarkSync/issues>
+有隐私问题请通过下方开发者邮箱联系。请勿发送密码、验证码、会话令牌、恢复密钥或私人书签。政策发生变化时会更新本页和版本日期。
 
----
+[开发者邮箱](mailto:sn_gameking@sina.com) · [账号安全与注销](https://bookmarksync.vvanlab.com/dashboard#security) · [Chrome 应用商店有限使用政策](https://developer.chrome.com/docs/webstore/program-policies/limited-use)
 
 ## English
 
-### In one sentence
+### Local and cross-device sync
 
-BookmarkSync collects nothing, uploads nothing and shares nothing. There is no server, no account, no analytics and no telemetry. Everything happens on your own computer.
+Local Mac sync requires no account. The extension uses native messaging to exchange bookmarks, the browser type and version, a random browser profile identifier, sync settings and operation results with the BookmarkSync application on the same Mac. Local sync does not send bookmarks to BookmarkSync’s servers. Extension version 1.0.2 only supports local operation. Browser sync, iCloud and device backups follow their own settings.
 
-### What the extension accesses
+In 1.2.0 cloud sync is off by default. On Windows the extension connects directly. On Mac the companion app can coordinate Safari and linked browsers, or you can disconnect it and use the current Chrome profile independently. Local and cloud sync have separate controls.
 
-- **This browser's bookmarks** (read and write). That is the extension's only purpose: keeping this browser's bookmarks in step with Safari and other browsers on the same Mac.
+### Bookmarks and recovery key
 
-### Where that data goes
+To preview and apply changes, the extension reads the bookmark tree and processes titles, URLs, folders, order and sync identifiers in the bookmarks bar and Other bookmarks. The Mac app handles the corresponding Safari locations. The Web history and Website content disclosures cover the URLs, titles and links you saved. We do not read browsing history, visit times, page contents, browser passwords or personal email. We do not track keystrokes, mouse movements or browsing behavior.
 
-Bookmark data only ever moves **between two processes on the same computer**:
+Website registration creates only an account. After you generate and save your recovery key on the first client, it initializes an encrypted empty vault. Preview and confirm the first merge before syncing. Your device encrypts bookmark data with AES-256-GCM before upload. The service stores the latest encrypted snapshot, revision and size for your account. Your recovery key is never uploaded. Only devices with the key can decrypt bookmarks. Neither administrators nor a password reset can recover it.
 
-```
-browser extension  ──Chrome native messaging──▶  BookmarkSync.app (the companion app you installed)
-                                                  └─▶ reads and writes the local Safari bookmarks file
-```
+### Account, subscription and connections
 
-**Nothing leaves your computer.** The extension makes no network requests and contains no third-party code, analytics or advertising SDKs. You can verify this in the source.
+The website and clients use HTTPS at bookmarksync.vvanlab.com for registration, sign-in, account management and sync. The service processes your username, password, email, verification codes, device type and session credentials to authenticate you. It stores salted scrypt password verifiers and session token digests. The website uses necessary HttpOnly sign-in cookies and stores your theme preference locally. Website sessions last up to seven days, administrator sessions one hour and device tokens 30 days.
 
-### What is stored locally
+The service records plans, trial or subscription dates, redemption or invitation status, encrypted storage usage, sign-in and sync times and necessary audit events to manage access, enforce quotas and prevent abuse. It currently handles no payment cards or online payments. Servers and network proxies see IP addresses, request times, frequency and transfer size and may keep connection logs. The Location disclosure refers to IP addresses. We do not use GPS.
 
-| Location | Contents | Retention |
-| --- | --- | --- |
-| The browser's `chrome.storage` | A randomly generated endpoint id (to tell browsers and profiles apart) and your sync settings | Until you remove the extension |
-| `~/Library/Application Support/BookmarkSync/` | Sync state, bookmark mappings, settings, Safari bookmark backups | Backups kept 30 days by default, and the newest 10 regardless of age |
-| `~/Library/Logs/BookmarkSync/` | Operation logs (what was synced; not full copies of bookmark contents) | 30 days by default |
+### Device storage and Chrome permissions
 
-Both retention periods are configurable on the app's Advanced tab.
+The bookmarks permission reads bookmarks, detects changes and applies merges. nativeMessaging connects to the Mac application. The storage permission keeps profile identifiers, settings, preview data and the latest pre-write backup for direct sync. The alarms permission supports reconnects and scheduled checks. Direct sign-in requests optional host access only to https://bookmarksync.vvanlab.com/*. The extension does not inject scripts into websites or load remote executable code.
 
-### Why each permission is needed
+Direct sync uses IndexedDB for a non-exportable encryption key, session and sync baseline. The Mac app uses Keychain for keys and tokens, ~/Library/Application Support/BookmarkSync/ for settings, mappings, baselines and Safari backups, and ~/Library/Logs/BookmarkSync/ for logs. By default it retains backups for 30 days with at least ten copies and logs for 30 days. You can adjust retention in Advanced settings. Local bookmarks, baselines and backups may contain plaintext. Protect your devices and exported files.
 
-| Permission | Purpose |
-| --- | --- |
-| `bookmarks` | Read this browser's bookmarks to compute differences, and write in changes made elsewhere. This is the core function; the extension cannot work without it. |
-| `nativeMessaging` | Talk to BookmarkSync.app on this computer. The sync engine and all Safari bookmark access live in that app — a browser extension cannot reach Safari's files. |
-| `storage` | Keep this endpoint's id and your sync settings. |
-| `alarms` | Debounce: wait a few seconds after a bookmark change before syncing, instead of reacting to every edit. |
+### Service providers and Limited Use
 
-The extension requests no `tabs`, no `host_permissions`, no `<all_urls>` — it has no access to the content of any page you visit and injects no scripts.
+Alibaba Cloud hosts the website and sync service. Alibaba Cloud Direct Mail handles recipients and one-time codes for registration, email verification and password resets. Codes are valid for 15 minutes. We share data only as needed to provide these features, protect security or meet legal obligations. Human access is restricted to cases allowed by policy, such as your explicit consent to review specific data, security investigations, legal obligations or internal use of aggregated and anonymized data.
 
-### How to remove everything
+BookmarkSync’s use and transfer of user data comply with the Chrome Web Store User Data Policy, including the Limited Use requirements. We use data only for bookmark sync and the necessary account, verification email, subscription and security operations. We never sell data, share it with unrelated third parties, or use it for advertising, creditworthiness assessments or lending. The extension contains no ads, third-party analytics SDKs or telemetry.
 
-1. Remove the extension on your browser's extensions page (this clears its `chrome.storage` data).
-2. In BookmarkSync.app, open Advanced → **Uninstall…**, which removes the background service, every browser's connection file, sync state, backups, logs and preferences.
+### Pause, sign out and delete
 
-### Changes to this policy
+Turning off cloud sync pauses it while retaining your account and data. Trial or subscription expiry pauses cloud sync and leaves the account and ciphertext in place. Local sync continues. Signing out in direct mode clears the local cloud session, key, baseline and built-in pre-write backup and attempts to revoke the server session. If offline, the server session can remain valid until revoked or expired. Signing out or uninstalling does not delete your account.
 
-Any change to this file is visible in the repository's commit history. If data handling ever changes materially, it will be stated in the release notes.
+In the account center you can manage your email, password and sessions or delete the online account, sessions, subscription and current encrypted snapshot. Operational backups and necessary audit records are retained separately. Deleting your account does not erase bookmarks on devices or exported files. Remove the extension, uninstall the Mac app and manage your own backups separately.
 
-### Contact
+### Contact and changes
 
-Please open an issue: <https://github.com/davie-01/Safari2Chrome-BookmarkSync/issues>
+For privacy questions, use the developer email below. Never send passwords, verification codes, session tokens, recovery keys or private bookmarks. We will update the policy and version date here when our practices change.
 
----
+[Email the developer](mailto:sn_gameking@sina.com) · [Account settings and deletion](https://bookmarksync.vvanlab.com/dashboard#security) · [Chrome Web Store Limited Use policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use)
 
-Google Chrome is a trademark of Google LLC. Safari is a trademark of Apple Inc. BookmarkSync is not affiliated with, endorsed by or sponsored by Google or Apple.
+[帮助 / Help](https://bookmarksync.vvanlab.com/help) · [政策变更记录 / Policy history](https://github.com/davie-01/Safari2Chrome-BookmarkSync/commits/main/PRIVACY.md)

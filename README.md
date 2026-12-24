@@ -1,12 +1,21 @@
 # BookmarkSync
 
-在一台 Mac 上同步 **Safari** 与 **Chrome / Edge / Brave / Vivaldi / Arc** 等 Chromium 浏览器的书签。本机运行，不上传任何数据，不需要账号。
+在同一台 Mac 上免费同步 **Safari 和 Chrome** 的书签，也可从 1.2.0 起选择端到端加密的跨设备同步。本机同步无需注册，云端同步默认关闭。
+
+**先看扩展版本。** 如果商店仍显示 1.0.2，请使用下方 Mac 本机指南。1.2.0 支持 Windows 扩展直连和 Mac 配套应用。新用户验证邮箱后可试用 15 天，包含 8 MiB 加密存储。到期后继续云同步需要有效的付费订阅。请联系管理员线下开通或购买兑换码，服务不会自动扣费。
+
+首次在客户端生成并另存恢复密钥，预览差异后再确认合并。新设备登录时需要原密钥，重置密码无法找回。同步前建议分别导出书签备份。
+
+[官网](https://bookmarksync.vvanlab.com/) · [下载与安装](https://bookmarksync.vvanlab.com/download) · [使用指南](https://bookmarksync.vvanlab.com/help) · [用户中心](https://bookmarksync.vvanlab.com/dashboard) · [云端套餐](https://bookmarksync.vvanlab.com/pricing)
+
 
 [Chrome 应用商店](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [English](README.en.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [隐私政策](PRIVACY.md)
 
 ---
 
-## 它能做什么
+## Mac 本机版使用指南
+
+本页下方的安装、功能与构建说明对应仓库中的 Mac 本机版。需要使用 1.2.0 及云端功能时，请查看上方的使用指南。
 
 - **多端双向同步**：Safari 算一端，每个装了扩展的浏览器用户配置各算一端。任意一端改了书签，其余各端跟着变。
 - **每一端单独设置**：启用/停用、双向 / 只接收 / 只发送。
@@ -101,7 +110,7 @@ App 的「高级」页 →「卸载…」。它会移除后台服务注册、各
 ## 常见问题
 
 **书签会上传到哪里吗？**
-不会。所有处理都在本机，没有服务器，也不需要登录。
+本机同步只在这台 Mac 上处理书签。1.2.0 中选择云端同步并确认首次合并后，书签在设备端加密，服务器保存最新密文。账号、订阅、用量和连接信息由服务端按[隐私政策](PRIVACY.md)处理。
 
 **浏览器没开的时候呢？**
 它的改动会等它下次打开时补上；Safari 一侧随时可读写。常驻后台同步开着时，两个浏览器都没开也在运行。

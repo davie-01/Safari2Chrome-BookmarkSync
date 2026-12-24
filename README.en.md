@@ -1,12 +1,21 @@
 # BookmarkSync
 
-Keeps bookmarks in step between **Safari** and Chromium browsers — **Chrome, Edge, Brave, Vivaldi, Arc** — on one Mac. Everything happens locally: no server, no account, nothing uploaded.
+Sync **Safari and Chrome** bookmarks locally on one Mac for free, or opt in to end-to-end encrypted cross-device sync with 1.2.0. Local sync needs no account. Cloud sync is off by default.
+
+**Check your extension version.** If the store still shows 1.0.2, use the local Mac guide below. Version 1.2.0 supports direct sync in Chrome on Windows and the Mac companion app. New users get a 15-day trial with 8 MiB after email verification. Continued cloud sync requires a paid subscription. Contact the administrator for offline activation or purchase a redemption code. There is no automatic billing.
+
+Back up your bookmarks first. Generate and save the recovery key on your first device, then preview and confirm the merge. You will need that key on each new device. Resetting your password cannot recover it.
+
+[Website](https://bookmarksync.vvanlab.com/) · [Downloads](https://bookmarksync.vvanlab.com/download) · [Help](https://bookmarksync.vvanlab.com/help) · [Account](https://bookmarksync.vvanlab.com/dashboard) · [Plans](https://bookmarksync.vvanlab.com/pricing)
+
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) (Chinese) · [Privacy](PRIVACY.md)
 
 ---
 
-## What it does
+## Local Mac guide
+
+The features, setup and build instructions below cover the local Mac version in this repository. For 1.2.0 and cloud features, use the help link above.
 
 - **Two-way sync across every endpoint.** Safari is one endpoint; every browser profile with the extension installed is another. Change a bookmark anywhere and the rest follow.
 - **Per-endpoint settings:** enabled or not, and two-way / receive only / send only.
@@ -100,7 +109,7 @@ Backups and logs are kept for 30 days by default, and the newest 10 backups what
 
 ## Questions
 
-**Does anything leave the Mac?** No. There is no server and no sign-in.
+**Does anything leave the Mac?** Local sync processes bookmarks on this Mac. If you enable cloud sync in 1.2.0 and confirm the first merge, your device encrypts bookmarks and sends the latest encrypted snapshot to the service. Our [privacy policy](PRIVACY.md) explains account, subscription, storage and connection information.
 
 **What if a browser is closed?** Its changes are picked up the next time it opens; Safari can be read and written at any time. With background sync on, syncing continues with every browser closed.
 
