@@ -1,6 +1,6 @@
 # BookmarkSync 隐私政策 / Privacy Policy
 
-2026-12-24 · Chrome 1.0.2 (Mac 本机版 / local only), BookmarkSync 1.2.0, [官网 / Website](https://bookmarksync.vvanlab.com/) · [English](#english)
+2026-12-30 · Chrome 1.0.2 (Mac 本机版 / local only), BookmarkSync 1.2.0 / 1.3.0 / 1.3.1, [官网 / Website](https://bookmarksync.vvanlab.com/) · [English](#english)
 
 ## 中文
 
@@ -8,7 +8,7 @@
 
 在 Mac 上仅使用本机同步，无需账号。Chrome 扩展通过原生消息与同机的 BookmarkSync 应用交换书签、浏览器类型和版本、随机生成的浏览器配置标识、同步设置与操作结果。这些本机操作不会把书签传到 BookmarkSync 云端。1.0.2 版扩展仅支持本机模式。iCloud、浏览器内置同步和系统备份受你各自的设置控制。
 
-1.2.0 的云端同步默认关闭。Windows 可使用扩展直连。在 Mac 上，你可以让配套应用协调 Safari 和已连接的浏览器，也可以断开 Mac 后台，让当前 Chrome 配置独立连接云端。本机和云端功能可以分别开关。
+1.2.0、1.3.0 和 1.3.1 的云端同步默认关闭。Windows 可使用扩展直连。在 Mac 上，你可以让配套应用协调 Safari 和已连接的浏览器，也可以断开 Mac 后台，让当前 Chrome 配置独立连接云端。本机和云端功能可以分别开关。
 
 ### 书签内容和恢复密钥
 
@@ -24,7 +24,11 @@
 
 ### 设备存储与 Chrome 权限
 
-bookmarks 用于读取书签、监听更改并执行合并。nativeMessaging 用于与 Mac 配套应用通信。storage 用于在当前配置中保存标识、选项、预览及直连模式最近一次写入前的备份。alarms 用于后台重连或定时检查。直连登录时申请的可选站点权限仅限 https://bookmarksync.vvanlab.com/*。扩展不向网页注入脚本，不加载远程可执行代码。
+bookmarks 用于读取书签、监听更改并执行合并。nativeMessaging 用于与 Mac 配套应用通信。storage 用于在当前配置中保存标识、选项、预览及直连模式最近一次写入前的备份。alarms 支持本机组件重连。1.2.0 用它定时检查云端，1.3.0 起仅为未完成的同步和故障恢复安排一次性唤醒。直连登录时申请的可选站点权限仅限 https://bookmarksync.vvanlab.com/*。扩展不向网页注入脚本，不加载远程可执行代码。
+
+1.3.0 端在完成首次合并后，可由 Mac 后台或打开的扩展同步页建立到本站的加密连接。服务器按设备会话记录接收端，发送当前版本号和变化提示。关闭云同步会断开连接。待发提示在交付后移除，超过 15 分钟即失效。设备仍需单独登录验证才能获取加密书签。
+
+1.3.1 直连模式下，Chrome 或 Edge 在完成首次合并后通过后台 WebSocket 连接本站，关闭同步页后仍可接收更新。扩展经 HTTPS 申请一张一次性短效连接票据。本站发送版本号和变化提示，空闲时约每 20 秒发一个保活字符。提示不含书签、账号名、登录令牌或恢复密钥。连接会产生时间、IP 地址和流量等网络信息。扩展无需系统通知权限，不使用 Google 或其他第三方推送服务。关闭云同步或退出账号后断开连接。
 
 直连模式在 IndexedDB 中保存不可导出的加密密钥、会话和同步基线。Mac 用系统钥匙串保存密钥和令牌，在 ~/Library/Application Support/BookmarkSync/ 保存设置、映射、同步基线和 Safari 备份，在 ~/Library/Logs/BookmarkSync/ 保存运行日志。Safari 备份默认保留 30 天且至少 10 份，日志默认保留 30 天，可在高级设置中调整。设备上的书签、基线和备份可能包含明文，请保护设备和导出的文件。
 
@@ -52,7 +56,7 @@ BookmarkSync 对用户数据的使用和转移遵守 Chrome 应用商店用户�
 
 Local Mac sync requires no account. The extension uses native messaging to exchange bookmarks, the browser type and version, a random browser profile identifier, sync settings and operation results with the BookmarkSync application on the same Mac. Local sync does not send bookmarks to BookmarkSync’s servers. Extension version 1.0.2 only supports local operation. Browser sync, iCloud and device backups follow their own settings.
 
-In 1.2.0 cloud sync is off by default. On Windows the extension connects directly. On Mac the companion app can coordinate Safari and linked browsers, or you can disconnect it and use the current Chrome profile independently. Local and cloud sync have separate controls.
+Cloud sync is off by default in 1.2.0, 1.3.0 and 1.3.1. On Windows the extension connects directly. On Mac the companion app can coordinate Safari and linked browsers, or you can disconnect it and use the current Chrome profile independently. Local and cloud sync have separate controls.
 
 ### Bookmarks and recovery key
 
@@ -68,7 +72,11 @@ The service records plans, trial or subscription dates, redemption or invitation
 
 ### Device storage and Chrome permissions
 
-The bookmarks permission reads bookmarks, detects changes and applies merges. nativeMessaging connects to the Mac application. The storage permission keeps profile identifiers, settings, preview data and the latest pre-write backup for direct sync. The alarms permission supports reconnects and scheduled checks. Direct sign-in requests optional host access only to https://bookmarksync.vvanlab.com/*. The extension does not inject scripts into websites or load remote executable code.
+The bookmarks permission reads bookmarks, detects changes and applies merges. nativeMessaging connects to the Mac application. The storage permission keeps profile identifiers, settings, preview data and the latest pre-write backup for direct sync. The alarms permission supports local reconnects. Version 1.2.0 schedules periodic cloud checks. Starting with 1.3.0, one-time alarms handle pending changes and recovery. Direct sign-in requests optional host access only to https://bookmarksync.vvanlab.com/*. The extension does not inject scripts into websites or load remote executable code.
+
+After the initial merge, a 1.3.0 Mac agent or an open extension sync page can hold an encrypted connection to BookmarkSync. The service ties the receiver to a device session and sends revision numbers when the connection opens or a change occurs. Pausing cloud sync closes the connection. Queued hints are removed on delivery and expire after 15 minutes. Fetching encrypted bookmarks still requires separate authentication.
+
+After the first merge in direct mode, version 1.3.1 of the Chrome or Edge extension connects to BookmarkSync over a background WebSocket. Updates can arrive with the sync tab closed. The extension requests a short-lived, single-use connection ticket over HTTPS. The server sends revision numbers, change hints and, during idle periods, a keepalive character about every 20 seconds. Hints contain no bookmarks, usernames, sign-in tokens or recovery keys. Connections generate network information such as timing, IP address and traffic volume. The extension uses neither system notification permissions nor Google or other third-party push services. Pausing cloud sync or signing out closes the connection.
 
 Direct sync uses IndexedDB for a non-exportable encryption key, session and sync baseline. The Mac app uses Keychain for keys and tokens, ~/Library/Application Support/BookmarkSync/ for settings, mappings, baselines and Safari backups, and ~/Library/Logs/BookmarkSync/ for logs. By default it retains backups for 30 days with at least ten copies and logs for 30 days. You can adjust retention in Advanced settings. Local bookmarks, baselines and backups may contain plaintext. Protect your devices and exported files.
 
