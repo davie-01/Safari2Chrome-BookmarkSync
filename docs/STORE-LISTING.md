@@ -1,6 +1,8 @@
-# Chrome 应用店上架材料
+# Chrome 应用商店与历史上架说明
 
-Developer Dashboard 各字段的填写内容，可直接复制。改动扩展时记得同步更新本文件。
+1.3.1 的客户端功能和权限请查看 [README](../README.md) 与[隐私政策](../PRIVACY.md)。Chrome 和 Edge 共用[同一商店条目](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page)。Mac 安装包由[官网](https://bookmarksync.vvanlab.com/download)提供。
+
+以下为早期本机版本的上架记录。其中有关权限、网络、隐私和下载渠道的旧说明仅供历史参考。
 
 ---
 

@@ -112,6 +112,12 @@ public enum Uninstall {
             try? SMAppService.agent(plistName: "\(label).plist").unregister()
         }
 
+        // A cloud session also has a Keychain entry outside Application Support.
+        if FileManager.default.fileExists(atPath: Paths.support.appendingPathComponent("cloud.json").path) {
+            do { try CloudTransport().removeLocalSession() }
+            catch { report.failed.append(("Keychain", "cloud session")) }
+        }
+
         // 2. files
         let fm = FileManager.default
         for t in targets() where fm.fileExists(atPath: t.url.path) {

@@ -32,6 +32,9 @@ public final class Agent {
     private var conns: [Int32: Conn] = [:]
     private let connsLock = NSLock()
     private var rpcSeq = 0
+    private let cloud = CloudTransport()
+    private var cloudWake: DispatchWorkItem?
+    private var channel: CloudChannel!
     private var shadowTimer: DispatchSourceTimer?
     private var lastStat: (mtime: TimeInterval, size: Int)?
     /// Fingerprint of the Safari tree the engine sees (see safariTreeFingerprint).
@@ -51,6 +54,9 @@ public final class Agent {
         self.safari = safari ?? SafariStore(url: Agent.configuredSafariURL())
         self.state = state
         self.socketPath = socketPath
+        self.channel = CloudChannel(event: { [weak self] reason, rev, generation in
+            self?.signalCloud(reason, rev: rev, generation: generation)
+        }, stateChanged: { [weak self] in self?.broadcast(["event": "cloud.changed"]) })
     }
 
     /// settings.safariPath (a Bookmarks.plist or a folder containing one) or the default.
@@ -86,6 +92,7 @@ public final class Agent {
         Log.info("agent \(AppInfo.version) listening on \(socketPath); safari=\(safari.url.path) access=\(safari.access().rawValue) engine=\(engine != nil)")
         startWatcher()
         startShadowPoll()
+        configureCloud(recover: true)
         scheduleAuto("start") // whatever changed while no agent was running
         if CommandLine.arguments.contains("--exit-with-parent") { startParentWatch() }
         work.async { self.startMaintenance() }
@@ -95,6 +102,62 @@ public final class Agent {
         RunLoop.main.add(NSMachPort(), forMode: .default)
         RunLoop.main.run()
         fatalError("main run loop exited")
+    }
+
+    private func signalCloud(_ reason: String, rev: Int? = nil, generation: String? = nil) {
+        guard CloudTransport.enabled || reason == "reset" else { return }
+        var p: [String: Any] = ["action": reason]
+        if let rev { p["rev"] = rev }
+        if let generation { p["generation"] = generation }
+        engine?.handle("wake", p) { [weak self] result in
+            if reason == "flush" {
+                if !CloudTransport.enabled { self?.configureCloud() }
+                self?.afterCloud(try? result.get())
+            }
+            if case .failure(let error) = result, error.code != "busy" {
+                Log.warn("cloud event \(reason) failed: \(error.code)")
+            }
+        }
+    }
+
+    private func configureCloud(recover: Bool = false) {
+        if !CloudTransport.enabled {
+            channel.configure(nil)
+            work.async { [weak self] in
+                guard let self else { return }
+                self.cloudWake?.cancel()
+                self.cloudWake = nil
+                if self.kv["cloudWork"] != nil { self.signalCloud("reset") }
+            }
+            return
+        }
+        cloud.call("load", [:]) { [weak self] result in
+            guard let self else { return }
+            let access = CloudChannel.Access((try? result.get()) as? [String: Any])
+            self.channel.configure(access, recover: recover)
+            if let access, recover {
+                self.signalCloud("recovery", generation: access.generation)
+            }
+        }
+    }
+
+    // Only a pending change, preview, or failed transfer can arm this one-shot.
+    private func armCloud(_ due: Double?) {
+        cloudWake?.cancel()
+        cloudWake = nil
+        guard let due, CloudTransport.enabled else { return }
+        let item = DispatchWorkItem { [weak self] in self?.signalCloud("flush") }
+        cloudWake = item
+        let seconds = max(0, due / 1000 - Date().timeIntervalSince1970)
+        work.asyncAfter(deadline: .now() + seconds, execute: item)
+    }
+
+    private func afterCloud(_ value: Any?) {
+        let r = value as? [String: Any]
+        if (r?["received"] as? Int ?? 0) > 0 {
+            scheduleAuto("cloud.changed", bookmarksChanged: true)
+        }
+        broadcast(["event": "cloud.changed"])
     }
 
     private func acceptLoop(_ fd: Int32) -> Never {
@@ -331,6 +394,22 @@ public final class Agent {
             let method = String(type.dropFirst("engine.".count))
             engine.handle(method, req["params"]) { [weak self] r in
                 if method == "run" || method == "autoRun" { self?.afterRun() }
+                if method == "cloud", let p = req["params"] as? [String: Any],
+                   let action = p["action"] as? String {
+                    if ["run", "connect", "enable", "logout", "scan", "refreshAccess", "check", "cancel"].contains(action) {
+                        self?.signalCloud("release")
+                        if action != "scan" && action != "cancel" || !CloudTransport.enabled {
+                            let reconnect = action == "check" && self?.channel.status != "connected"
+                            self?.configureCloud(recover: reconnect || (action == "enable" && p["enabled"] as? Bool == true))
+                        }
+                        self?.afterCloud(try? r.get())
+                    }
+                    if case .success(let value) = r, var status = value as? [String: Any], status["linked"] != nil {
+                        status["channel"] = self?.channel.status ?? "off"
+                        reply(.success(status))
+                        return
+                    }
+                }
                 if method == "saveSettings" { self?.settingsChanged() }
                 reply(r)
             }
@@ -466,6 +545,10 @@ public final class Agent {
                 catch { reply(.failure(AgentError("internal", "\(error)"))) }
             }
         }
+        if method.hasPrefix("cloud.") {
+            cloud.call(String(method.dropFirst(6)), p, reply)
+            return
+        }
         switch method {
         case "store.load":
             onWork { let (s, rev) = try self.state.load(); return ["state": (s as Any?) ?? NSNull(), "revision": rev] }
@@ -483,6 +566,8 @@ public final class Agent {
                 try JSONSerialization.data(withJSONObject: v, options: [.prettyPrinted, .sortedKeys]).write(to: Agent.settingsURL, options: [.atomic])
                 return ["ok": true]
             }
+        case "wake.arm":
+            onWork { self.armCloud(p["due"] as? Double); return nil }
         case "kv.get":
             onWork { self.kv[p["key"] as? String ?? ""] }
         case "kv.set":
@@ -508,11 +593,15 @@ public final class Agent {
                 onWork {
                     let ops = try JSON.decode([SafariOp].self, from: p["ops"] ?? [])
                     var o = SafariStore.ApplyOptions()
+                    o.expectedFingerprint = opts["expectedFingerprint"] as? String
                     o.allowWhileSafariRunning = opts["allowWhileSafariRunning"] as? Bool ?? false
                     do {
                         let r = try self.safari.apply(ops, options: o)
                         self.lastStat = self.safari.stat() // our own write is not an external change
                         self.lastTreeFP = Agent.treeFingerprint(r.tree)
+                        if r.applied > 0 && p["cloudSource"] as? Bool != true {
+                            self.signalCloud("local")
+                        }
                         if r.backup != nil { self.autoClean("backup") } // the only way backups grow
                         return ["applied": r.applied, "backup": (r.backup as Any?) ?? NSNull()]
                     } catch let e as AgentError where e.code == "safariRunning" {
@@ -540,7 +629,7 @@ public final class Agent {
 
     func autoSettings() -> (on: Bool, delay: Double) {
         let s = Agent.readSettings() ?? [:]
-        return (s["autoSync"] as? Bool ?? false, max(2, s["autoDelay"] as? Double ?? 5))
+        return ((s["localEnabled"] as? Bool ?? true) && (s["autoSync"] as? Bool ?? false), max(2, s["autoDelay"] as? Double ?? 5))
     }
 
     /// `bookmarksChanged`: tell the UIs their scan is stale. Start-up, settings changes and
@@ -644,6 +733,7 @@ public final class Agent {
     }
 
     func afterRun() {
+        signalCloud("release")
         work.async { self.broadcast(["event": "pending", "pending": self.kv["pending"] ?? NSNull()]) }
     }
 
@@ -753,6 +843,7 @@ public final class Agent {
         nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { [weak self] _ in
             Log.info("woke from sleep: looking at Safari once") // shows the notification reaches us
             self?.work.async { self?.ensureSafariWatch(); self?.tick() }
+            self?.configureCloud(recover: true)
         }
         work.async { self.ensureSafariWatch(); self.tick() } // the baseline later looks compare with
     }
@@ -826,7 +917,10 @@ public final class Agent {
         if running != lastRunning {
             if lastRunning != nil {
                 broadcast(["event": "safari.running", "running": running])
-                if !running { scheduleAuto("safari.quit") }
+                if !running {
+                    scheduleAuto("safari.quit")
+                    if kv["cloudWork"] != nil { signalCloud("recovery") }
+                }
             }
             lastRunning = running
         }
@@ -844,6 +938,7 @@ public final class Agent {
                 let fp = safariTreeFingerprint()
                 if fp == nil || fp != lastTreeFP {
                     broadcast(["event": "safari.changed", "mtime": st?.mtime ?? 0])
+                    signalCloud("local")
                     scheduleAuto("safari.changed", bookmarksChanged: true)
                 }
                 lastTreeFP = fp

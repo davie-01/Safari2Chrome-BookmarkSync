@@ -217,3 +217,29 @@ table.eps select { padding: 3px 4px; border: 1px solid var(--line); border-radiu
 .hist-result { color: var(--create); }
 .hist-detail { padding: 8px 12px 10px 68px; display: flex; flex-direction: column; gap: 6px; }
 .hist-ep { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+
+#cloud { display: grid; gap: 12px; min-width: 0; }
+#cloud[aria-busy=true] { pointer-events: none; opacity: .75; }
+.cloud-body, .cloud-review { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.cloud-review:empty, .cloud-info:empty, .cloud-row:empty { display: none; }
+.cloud-row, .cloud-switch, .cloud-check { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cloud-switch, .cloud-check { cursor: pointer; gap: 6px; }
+.cloud-switch input { margin: 0; width: 30px; height: 18px; border-radius: 12px; appearance: none; background: var(--muted); cursor: pointer; padding: 3px; }
+.cloud-switch input:checked { background: var(--accent); }
+.cloud-switch input::after { content: ''; display: block; width: 12px; height: 12px; border-radius: 50%; background: white; }
+.cloud-switch input:checked::after { transform: translateX(12px); }
+#cloud .grow { flex: 1; min-width: 120px; overflow-wrap: anywhere; }
+.cloud-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap: 12px; }
+.cloud-field { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.cloud-key { display: flex; gap: 10px; align-items: end; }
+.cloud-field input, #cloud select { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--bg); padding: 8px 10px; border-radius: 7px; }
+.cloud-key input { font-family: ui-monospace, monospace; }
+#cloud select { width: auto; }
+.cloud-info { overflow-wrap: anywhere; color: var(--accent); }
+.cloud-alert { color: var(--danger); }
+/* Give the open review room for its decisions at the default 820 × 600 size. */
+#cloud:has(.cloud-review:not(:empty)) .cloud-body > :not(.cloud-actions),
+#cloud:has(.cloud-review:not(:empty)) .cloud-actions > button { display: none; }
+.cloud-list { max-height: min(42vh, max(130px, 100vh - 345px)); overflow: auto; }
+.cloud-list > .cloud-row { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.cloud-list b { color: var(--muted); font-weight: 500; }

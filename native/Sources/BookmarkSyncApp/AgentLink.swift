@@ -384,6 +384,7 @@ final class AgentLink: ObservableObject {
     private var syncAfterSwitch = false
 
     func syncNow() {
+        guard settings.localEnabled != false else { lastMessage = t("本机同步已关闭"); return }
         guard busy == nil else { return }
         if !connected && switchingAgent {
             syncAfterSwitch = true

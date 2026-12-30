@@ -33,7 +33,8 @@ if [ "$DO_TEST" = 1 ]; then
   swift test "${RELEASE_FLAGS[@]}"
 fi
 echo "==> swift build ${RELEASE_FLAGS[*]}"
-swift build "${RELEASE_FLAGS[@]}"
+# Executables have no external clients. Hide exports while keeping separate dSYMs.
+swift build "${RELEASE_FLAGS[@]}" -Xlinker -no_exported_symbols
 BINDIR="$(swift build "${RELEASE_FLAGS[@]}" --show-bin-path)"
 BIN="$BINDIR/bmsync"
 APPBIN="$BINDIR/BookmarkSync"

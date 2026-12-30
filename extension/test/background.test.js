@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { Cloud } from '../engine/cloud.js';
 
 // A fake `chrome` just big enough for background.js to start, with a scriptable native host.
 function fakeChrome({ onPost } = {}) {
@@ -10,11 +11,11 @@ function fakeChrome({ onPost } = {}) {
     set: async (o) => { Object.assign(data, o); },
   });
   const alarms = new Map();
-  const log = { connects: 0, alarmsCreated: [], alarmsCleared: [], ports: [] };
+  const log = { connects: 0, alarmsCreated: [], alarmsCleared: [], ports: [], messages: [] };
   const chrome = {
     runtime: {
       onMessage: listeners(), onStartup: listeners(), onInstalled: listeners(),
-      getManifest: () => ({ version: 'test' }), getURL: (p) => p, sendMessage: async () => {}, lastError: null,
+      getManifest: () => ({ version: 'test' }), getURL: (p) => p, sendMessage: async m => log.messages.push(m), lastError: null,
       connectNative: () => {
         log.connects++;
         const port = { onMessage: listeners(), onDisconnect: listeners(), disconnect() {}, postMessage: (m) => onPost?.(port, m) };
@@ -100,6 +101,63 @@ test('background: with the host up and the agent down, nothing retries until "ag
   for (const f of log.ports[0].onMessage.fns) f({ event: 'agent.available' });
   await settle();
   assert.equal(hellos.length, 2);
+  assert.deepEqual(log.messages, [{ type: 'event', event: 'agent.connected' }]);
   assert.equal((await chrome.storage.local.get('endpoint')).endpoint?.name, 'Chrome');
   assert.equal(chrome.storage.session.data.reconnectFailures, 0);
+});
+
+test('standalone upgrade clears periodic polling and only broadcasts on actions, including expiry', async t => {
+  const { chrome, log, alarms } = fakeChrome();
+  chrome.runtime.getPlatformInfo = async () => ({ os: 'win' });
+  globalThis.chrome = chrome;
+  let enabled = true;
+  t.mock.method(Cloud.prototype, 'handle', async ({ action }) => {
+    if (action === 'scan') {
+      enabled = false;
+      throw Object.assign(new Error('expired'), { code: 'expired' });
+    }
+    if (action === 'tick' && !enabled) throw new Error('network');
+    return { name: 'private', enabled, rev: 2, pending: 1 };
+  });
+  await load();
+  await settle();
+  const alarm = 'encrypted-cloud';
+  const message = action => new Promise(resolve => chrome.runtime.onMessage.fns[0]({ type: 'cloud', action }, {}, resolve));
+  assert.ok(log.alarmsCleared.includes(alarm));
+  assert.equal(alarms.has(alarm), false);
+  await chrome.alarms.onAlarm.fns[0]({ name: alarm });
+  assert.equal((await message('status')).result.rev, 2);
+  assert.equal((await message('run')).ok, true);
+  assert.equal((await message('scan')).error.code, 'expired');
+  assert.equal(alarms.has(alarm), false);
+  await chrome.alarms.onAlarm.fns[0]({ name: alarm });
+  assert.deepEqual(log.messages, Array(2).fill({ type: 'event', event: 'cloud.changed' }));
+  assert.equal(log.connects, 0);
+});
+
+test('Windows startup and settings never try a native host', async () => {
+  const { chrome, log } = fakeChrome();
+  chrome.runtime.getPlatformInfo = async () => ({ os: 'win' });
+  globalThis.chrome = chrome;
+  const prev = globalThis.indexedDB;
+  globalThis.indexedDB = { open() {
+    const open = { result: { close() {}, transaction() {
+      const tx = { objectStore: () => ({ get: () => ({ result: undefined }) }) };
+      queueMicrotask(() => tx.oncomplete());
+      return tx;
+    } } };
+    queueMicrotask(() => open.onsuccess());
+    return open;
+  } };
+  try {
+    await load();
+    await settle();
+    const message = m => new Promise(resolve => chrome.runtime.onMessage.fns[0](m, {}, resolve));
+    assert.equal((await message({ type: 'status' })).result.standalone, true);
+    assert.equal((await message({ type: 'cloud', action: 'mode' })).result.mac, false);
+    assert.equal((await message({ type: 'scan' })).ok, false);
+    chrome.bookmarks.onCreated.fns[0]();
+    assert.equal(log.connects, 0);
+    assert.equal(log.alarmsCreated.length, 0);
+  } finally { globalThis.indexedDB = prev; }
 });

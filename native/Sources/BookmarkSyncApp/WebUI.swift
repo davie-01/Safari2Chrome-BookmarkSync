@@ -137,7 +137,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply {
                                            replyHandler: @escaping (Any?, String?) -> Void) {
         let body = message.body as? [String: Any]
         Task { @MainActor in
-            guard let body = body, let type = body["type"] as? String else {
+            guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.scheme == UIScheme.scheme,
+                  let body = body, let type = body["type"] as? String else {
                 replyHandler(["ok": false, "error": ["code": "badRequest", "message": "bad message"]], nil)
                 return
             }
@@ -166,6 +167,13 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply {
             out["settings"] = (try? await link.engineCall("settings")) ?? [:]
             if let p = try? await link.engineCall("pending") { out["pending"] = p }
             return out
+        case "openPortal":
+            guard let page = payload["page"] as? String, ["register", "dashboard", "forgot"].contains(page),
+                  let url = URL(string: "https://bookmarksync.vvanlab.com/" + page) else {
+                throw AgentError("badRequest", "Invalid portal page")
+            }
+            NSWorkspace.shared.open(url)
+            return true
         case "storage":
             return try await link.call("storage.stats")
         case "clean":
@@ -174,7 +182,7 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply {
             return r
         case "clearHistory":
             return try await link.engineCall("clearHistory")
-        case "scan", "preview", "run", "autoRun", "settings", "saveSettings", "history", "pending", "lastRun":
+        case "cloud", "scan", "preview", "run", "autoRun", "settings", "saveSettings", "history", "pending", "lastRun":
             let r = try await link.engineCall(type, payload)
             if type == "run" || type == "saveSettings" { link.refresh() }
             return r

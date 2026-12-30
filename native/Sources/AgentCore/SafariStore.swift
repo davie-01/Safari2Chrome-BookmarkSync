@@ -76,6 +76,7 @@ public final class SafariStore {
     }
 
     public struct ApplyOptions {
+        public var expectedFingerprint: String?
         public var allowWhileSafariRunning = false
         public var backup = true
         public init() {}
@@ -90,6 +91,9 @@ public final class SafariStore {
             throw AgentError("safariRunning", "Safari 正在运行。请完全退出 Safari（⌘Q）后再写入。")
         }
         let before = try read()
+        if let expected = options.expectedFingerprint, before.fingerprint != expected {
+            throw AgentError("stale", "stale")
+        }
         let original = try SafariDocument(data: before.data)
         let modified = original.copy()
         let touched: Set<String>

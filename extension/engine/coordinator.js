@@ -17,6 +17,7 @@ export function countOps(ops) {
 }
 
 export const DEFAULT_SETTINGS = {
+  localEnabled: true,
   autoSync: false,
   autoDelay: 5,
   syncOrder: true,
@@ -137,6 +138,7 @@ export class Coordinator {
   async snapshot() {
     const settings = await this.settings();
     const { state, revision } = await this.loadState();
+    if (settings.localEnabled === false) throw Object.assign(new Error('disabled'), { code: 'disabled' });
     const eps = await this.activeEndpoints(settings, state);
     const reads = await Promise.all(eps.map((e) => e.read(this.epPrefs(settings, e.id)).then((r) => ({ ok: true, r }), (err) => ({ ok: false, err }))));
     const online = [];
@@ -309,6 +311,7 @@ export class Coordinator {
   async autoRun() {
     if (this.running) return { skipped: 'busy' };
     const settings = await this.settings();
+    if (!settings.localEnabled) return { skipped: 'disabled' };
     const scan = await this.scan();
     const choices = {};
     const deletes = scan.items.filter((x) => x.type === 'delete' && x.origin === 'c' && x.choices.includes('apply'));
@@ -359,7 +362,7 @@ export function serializeMultiItem(x, names) {
     against: x.against, againstName: x.against ? names[x.against] || x.against : null,
     origin: originOf(it),
     type: it.type, key: it.key, kind: it.kind,
-    from: it.from, deletedOn: it.deletedOn, fields: it.fields, firstSync: it.firstSync,
+    from: it.from, deletedOn: it.deletedOn, fields: it.fields, firstSync: it.firstSync, duplicateTitle: it.duplicateTitle,
     s: it.s, c: it.c, b: it.b, count: it.count,
     changedBy: it.changedBy, suspicious: it.suspicious, moved: it.moved,
     choices: it.choices.map((c) => c.id), default: it.default, choice: x.choice,

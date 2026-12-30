@@ -372,3 +372,59 @@ test('multi: an offline endpoint is listed and can be forgotten; a connected one
   const again = await w.coord.scan();
   assert.ok(again.items.every((i) => i.type !== 'delete'), JSON.stringify(again.items.map((i) => i.type)));
 });
+
+test('multi: same folder, URL and title added concurrently map to a single bookmark',async()=>{
+  const w=makeWorld();
+  await sync(w);
+  w.safari.add('root:bar','Library','https://library.test/');
+  w.browsers.chrome.add('1','Library','https://library.test/');
+  await w.coord.autoRun();
+  await assertConverged(w);
+  assert.equal(w.store.state.hub.tree.roots['root:bar'].children.length,1);
+  assert.equal((await w.coord.scan()).items.length,0);
+});
+
+for(const winner of ['useC','useS'])test('multi: a same-URL new title choice remains stable through preview and apply: '+winner,async()=>{
+  const w=makeWorld();
+  await sync(w);
+  w.safari.add('root:bar','A title','https://library.test/');
+  w.browsers.chrome.add('1','B title','https://library.test/');
+  const scan=await w.coord.scan();
+  const conflict=scan.items.find(i=>i.type==='conflict');
+  assert.ok(conflict);
+  assert.equal(conflict.default,'ignore');
+  const choices={[conflict.id]:winner};
+  const preview=w.coord.preview(scan.scanId,choices);
+  const again=preview.items.find(i=>i.type==='conflict');
+  assert.equal(again?.id,conflict.id,'generated hub keys must survive a preview');
+  assert.equal(again.choice,winner);
+  const result=await w.coord.run(scan.scanId,choices);
+  assert.equal(result.ok,true);
+  const wanted=winner==='useS'?conflict.s.title:conflict.c.title;
+  assert.equal(w.safari.tree().roots['root:bar'].children[0].title,wanted);
+  assert.equal(result.remaining,0);
+  assert.equal(w.store.state.hub.tree.roots['root:bar'].children.length,1);
+  await assertConverged(w);
+});
+
+test('multi: a same-URL title conflict is safe to defer during automatic sync',async()=>{
+  const w=makeWorld({edge:false});
+  await sync(w);
+  w.safari.add('root:bar','Reading','https://library.test/');
+  w.browsers.chrome.add('1','Reading list','https://library.test/');
+  await w.coord.autoRun();
+  await w.coord.autoRun();
+  const s=await w.coord.scan();
+  assert.equal(s.items.length,1);
+  assert.equal(s.items[0].type,'conflict');
+  assert.equal(s.items[0].duplicateTitle,true);
+  assert.equal(s.items[0].default,'ignore');
+  assert.equal(w.safari.tree().roots['root:bar'].children[0].title,'Reading');
+  assert.deepEqual((await w.browsers.chrome.getChildren('1')).map(n=>n.title),['Reading list']);
+  assert.equal(w.store.state.hub.tree.roots['root:bar'].children.length,1);
+  const later = await w.coord.run(s.scanId, {[s.items[0].id]:'useC'});
+  assert.equal(later.ok,true);
+  assert.equal(later.remaining,0);
+  assert.equal(w.safari.tree().roots['root:bar'].children[0].title,s.items[0].c.title);
+  await assertConverged(w);
+});

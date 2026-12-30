@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the release artefacts into dist/: the app in a .dmg, and the extension as a .zip.
-# Usage: scripts/package.sh [--no-dmg]
+# Usage: scripts/package.sh [--no-dmg | --extension-only]
 #   CODESIGN_ID="Apple Development: ..."  passed through to build-app.sh
 #   MAX_APP_SIZE_BYTES=2000000           signed app size limit, passed through
 set -euo pipefail
@@ -8,12 +8,19 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 VERSION="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$ROOT/extension/manifest.json" | head -1)"
 
-echo "==> building BookmarkSync.app $VERSION"
-"$ROOT/scripts/build-app.sh" --no-install
-APP="$ROOT/build/BookmarkSync.app"
-[ -d "$APP" ] || { echo "build failed: no $APP"; exit 1; }
+if [ "${1:-}" = "--extension-only" ]; then
+  # Browser-only candidates don't rebuild or stage the separately versioned Mac app.
+  DIST="$DIST/private-$VERSION"
+else
+  echo "==> building BookmarkSync.app"
+  "$ROOT/scripts/build-app.sh" --no-install
+  APP="$ROOT/build/BookmarkSync.app"
+  [ -d "$APP" ] || { echo "build failed: no $APP"; exit 1; }
+  APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
+fi
 
 # Preserve the previous packages if the build, signature or size check fails.
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
@@ -28,16 +35,11 @@ WS="$DIST/webstore"
 mkdir -p "$WS"
 STORE_SRC="$(mktemp -d)"
 cp -R "$ROOT/extension/." "$STORE_SRC/"
-# engine/ runs in the app (bundled into Resources/engine.js) and in the Node tests;
-# nothing in the extension imports it, so the store package leaves it out.
-rm -rf "$STORE_SRC/test" "$STORE_SRC/node_modules" "$STORE_SRC/engine" \
+# The standalone cloud client imports the engine directly.
+rm -rf "$STORE_SRC/test" "$STORE_SRC/node_modules" \
        "$STORE_SRC/build-engine.mjs" "$STORE_SRC/package.json" \
        "$STORE_SRC/package-lock.json" "$STORE_SRC/.DS_Store"
-# guard: fail the build if the extension ever starts importing engine/
-if grep -rqE "from '\\./engine/|from \"\\./engine/" "$STORE_SRC" 2>/dev/null; then
-  echo "extension now imports engine/ — stop excluding it from the store package" >&2
-  exit 1
-fi
+test -f "$STORE_SRC/engine/cloud.js"
 python3 - "$STORE_SRC/manifest.json" <<'PYEOF'
 import json, re, sys
 p = sys.argv[1]
@@ -52,13 +54,13 @@ PYEOF
 (cd "$STORE_SRC" && zip -qr "$WS/bookmarksync-extension-$VERSION-webstore.zip" . -x ".DS_Store")
 rm -rf "$STORE_SRC"
 
-if [ "${1:-}" != "--no-dmg" ]; then
+if [ "${1:-}" != "--no-dmg" ] && [ "${1:-}" != "--extension-only" ]; then
   echo "==> dmg"
   STAGE="$(mktemp -d)"
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
-  hdiutil create -quiet -volname "BookmarkSync $VERSION" -srcfolder "$STAGE" \
-    -ov -format UDZO "$DIST/BookmarkSync-$VERSION.dmg"
+  hdiutil create -quiet -volname "BookmarkSync $APP_VERSION" -srcfolder "$STAGE" \
+    -ov -format UDZO "$DIST/BookmarkSync-$APP_VERSION.dmg"
   rm -rf "$STAGE"
 fi
 

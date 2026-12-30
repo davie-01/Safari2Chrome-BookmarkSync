@@ -9,7 +9,8 @@
 //      unambiguous evidence; otherwise the node is treated as missing, and deletes are
 //      never applied by default anyway
 //   3. pair up unmapped nodes that sit in the same mapped folder on both sides and look
-//      identical (first sync / same bookmark added on both sides) — keeps duplicates
+//      identical (first sync / same bookmark added on both sides) one-to-one.
+//      Only pair differing names if the remaining URL match is unambiguous.
 //   4. classify every key: modified on one side, conflicting, deleted on one side,
 //      new on one side
 //
@@ -142,10 +143,15 @@ export function computeDiff(state, sTree, cTree, opts = {}) {
     if (!sUn.length || !cUn.length) continue;
     const passes = [
       (r) => `${r.kind}\u0000${r.title}\u0000${r.curl ?? ''}`,
-      (r) => (r.kind === 'bookmark' ? `u\u0000${r.curl}` : null),
+      (r) => (r.kind === 'bookmark' && r.curl ? `u\u0000${r.curl}` : null),
     ];
-    for (const sig of passes) {
+    for (const [pass, sig] of passes.entries()) {
       const bucket = new Map();
+      const counts = new Map();
+      if (pass === 1) for (const id of sUn) {
+        const k = sig(idx.s.byId.get(id));
+        counts.set(k, (counts.get(k) || 0) + 1);
+      }
       for (const cid of cUn) {
         const k = sig(idx.c.byId.get(cid));
         if (k == null) continue;
@@ -157,7 +163,7 @@ export function computeDiff(state, sTree, cTree, opts = {}) {
       for (const sid of sUn) {
         const k = sig(idx.s.byId.get(sid));
         const list = k == null ? null : bucket.get(k);
-        if (list && list.length) {
+        if (list?.length && (pass === 0 || (list.length === 1 && counts.get(k) === 1))) {
           const cid = list.shift();
           usedC.add(cid);
           const key = freshKey('s', sid);
@@ -279,9 +285,15 @@ export function computeDiff(state, sTree, cTree, opts = {}) {
       if (c2s.length) push({ ...base, id: `mod:c:${key}`, type: 'modify', from: 'c', fields: c2s,
         choices: [{ id: 'apply', writes: 's' }, { id: 'revert', writes: 'c' }, { id: 'ignore' }],
         default: !src || src === 'c' ? 'apply' : 'ignore' });
-      if (conf.length) push({ ...base, id: `conf:${key}`, type: 'conflict', fields: conf, firstSync: !b,
-        choices: [{ id: 'useS', writes: 'c' }, { id: 'useC', writes: 's' }, { id: 'ignore' }],
-        default: src === 's' ? 'useS' : src === 'c' ? 'useC' : 'ignore' });
+      if (conf.length) {
+        // An unresolved new pair has no agreed title even after commit/restart.
+        // Never silently let one side rename the other based only on a URL.
+        const duplicateTitle = kind === 'bookmark' && b?.title == null && conf.length === 1 &&
+          conf[0] === 'title' && !s2c.length && !c2s.length;
+        push({ ...base, id: `conf:${key}`, type: 'conflict', fields: conf, firstSync: !b, duplicateTitle,
+          choices: [{ id: 'useS', writes: 'c' }, { id: 'useC', writes: 's' }, { id: 'ignore' }],
+          default: duplicateTitle ? 'ignore' : src === 's' ? 'useS' : src === 'c' ? 'useC' : 'ignore' });
+      }
       continue;
     }
 
@@ -399,6 +411,10 @@ export function computeDiff(state, sTree, cTree, opts = {}) {
       c: { nodes: idx.c.byId.size - ROOTS.length, ignored: idx.c.ignored },
       mapped: mappedKeys.size,
       pairs: pairs.length,
+      matchedBookmarks: pairs.filter(p => {
+        const s = idx.s.byId.get(p.s);
+        return s.kind === 'bookmark' && s.title === idx.c.byId.get(p.c).title;
+      }).length,
       rebinds: rebinds.length,
     },
     ctx: { idx, keyOf, idOf, isNew, pairs, rebinds, dropKeys, baseNodes, baseOrders, staleIds },

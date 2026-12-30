@@ -14,14 +14,14 @@ docs/             架构说明
 同步引擎在 App 里用 JavaScriptCore 运行，在测试里用 Node 运行，是同一份代码。改动 `extension/engine/**` 之后要重新打包：
 
 ```bash
-node extension/build-engine.mjs
+(cd extension && npm install --no-package-lock && npm run bundle)
 ```
 
 ## 测试
 
 ```bash
-cd extension && node --test test/*.test.js   # 56 项：差异、计划、多端、离线补同步、URL 规范化、界面逻辑
-cd native && swift test                      # 13 项：保真写入、操作语义与 JS 对齐、引擎宿主
+node --test extension/test/*.test.js
+(cd native && swift test)
 ```
 
 改了操作语义要重新生成 Swift 对照夹具：`node extension/test/make-parity.mjs`。

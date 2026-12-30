@@ -76,7 +76,8 @@ function subtreeIds(tree, id) {
 export function runMulti({ hub, endpoints, choices = {}, settings = {}, cache = null }) {
   const groups = cache?.groups ?? crossConflicts(hub, endpoints, settings);
   if (cache) cache.groups = groups;
-  return passes(hub, endpoints, choices, groups, settings);
+  if (cache) cache.newIds ??= new Map();
+  return passes(hub, endpoints, choices, groups, settings, cache?.newIds);
 }
 
 function pairOpts(E, settings) {
@@ -143,8 +144,17 @@ function groupChoice(it, E, winner) {
   return 'ignore';
 }
 
-function passes(hub, endpoints, choices, groups, settings) {
+function passes(hub, endpoints, choices, groups, settings, newIds) {
   const sim = cloneHub(hub);
+  const created = new Map(), chosenNames = new Set();
+  // IDs of provisional hub additions must not change when preview recomputes
+  // this same scan: a later endpoint can have a decision keyed to one of them.
+  const allocate = ep => key => {
+    if (!newIds) return newHubId();
+    const slot = JSON.stringify([ep, key]);
+    if (!newIds.has(slot)) newIds.set(slot, newHubId());
+    return newIds.get(slot);
+  };
   const touched = new Map(); // hubId -> endpoint that changed it in this run
   const p1 = [];
   const warnings = [];
@@ -162,11 +172,14 @@ function passes(hub, endpoints, choices, groups, settings) {
     const d = computeDiff(E.pair || emptyPair(), sim.tree, E.tree, pairOpts(E, settings));
     const ch = {};
     for (const it of d.items) ch[it.id] = choose(E, it, `${E.id}|${it.id}`, (x) => x.default);
-    const plan = buildPlan(d, ch, { syncOrder: settings.syncOrder !== false, idGen: { s: newHubId, c: E.idGen || null } });
+    for (const it of d.items) if (it.duplicateTitle && ch[it.id] === 'useC') chosenNames.add(it.s.id);
+    const plan = buildPlan(d, ch, { syncOrder: settings.syncOrder !== false, idGen: { s: allocate(E.id), c: E.idGen || null } });
     for (const w of d.warnings) warnings.push({ ...w, ep: E.id });
     for (const w of plan.warnings) warnings.push({ ...w, ep: E.id, pass: 1 });
     for (const op of plan.ops.s) {
       if (op.reorder) continue;
+      if (op.op === 'create' && op.kind === 'bookmark')
+        created.set(op.id, { ep:E.id, local:d.ctx.idOf.c.get(op.key) });
       const ids = op.op === 'remove' ? subtreeIds(sim.tree, op.id) : [op.id];
       for (const id of ids) if (!touched.has(id)) touched.set(id, E.id);
     }
@@ -183,6 +196,13 @@ function passes(hub, endpoints, choices, groups, settings) {
     for (const it of d2.items) {
       // same decision as in pass 1 (defaults included); only its endpoint-side writes remain
       let c = choose(E, it, `${E.id}|${it.id}`, (x) => ch[x.id] ?? 'ignore');
+      // When the user chose the later endpoint's name, pass 2 must also
+      // propagate it to the originating new bookmark. Never touch an unrelated
+      // copy, an unresolved third name or a send-only endpoint.
+      if (it.duplicateTitle && chosenNames.has(it.s.id) && E.mode !== 'send') {
+        const source = created.get(it.s.id);
+        if (source?.ep === E.id && source.local === it.c.id) c = 'useS';
+      }
       if (writesOf(it, c) === 's') c = 'ignore';
       ch2[it.id] = c;
     }
@@ -196,7 +216,8 @@ function passes(hub, endpoints, choices, groups, settings) {
   for (const { E, d, ch } of p1) {
     for (const it of d.items) {
       if (groups.has(it.key) || !isDecision(it)) continue;
-      const by = touched.get(it.key) || hub.meta[it.key]?.by;
+      const originId = it.s?.id || it.key;
+      const by = touched.get(originId) || hub.meta[originId]?.by;
       items.push({ it, ep: E.id, full: `${E.id}|${it.id}`, choice: ch[it.id], against: by && by !== E.id ? by : null, diff: d });
     }
   }

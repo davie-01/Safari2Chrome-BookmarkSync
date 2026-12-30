@@ -1,30 +1,24 @@
 # BookmarkSync
 
-Sync Safari and Chrome bookmarks on one Mac for free, or use end-to-end encrypted cloud sync across Windows and Mac. Local sync needs no account. Cloud sync is off by default.
+BookmarkSync supports offline Safari and Chromium sync on macOS and optional end-to-end encrypted cloud sync across computers. Chrome and Edge on Mac or Windows can sync directly using the extension alone. Cloud sync is off by default.
 
-**Check your extension version.** If the store offers 1.0.2, use the local Mac guide below. The direct cloud sync instructions here apply to version 1.3.1. Check the listing for the version available to you.
+**Extension 1.3.1** uses a direct WebSocket to BookmarkSync in Chrome and Edge. After the first merge, you can close the sync tab once the background connection is ready. Updates arrive while the browser is running. Reconnection reconciles any missing revisions. The server sends a small keepalive about every 20 seconds when idle. The extension does not poll for bookmarks. The 1.3.1 Mac agent receives Safari changes on a separate stream without application heartbeats. Check the website and store for published versions.
 
-## Using Chrome or Edge on its own
-
-1. On Windows, use the extension directly. On Mac, turn off “Connect to Mac” to use the extension on its own. Neither setup requires the companion app.
-2. Export a bookmark backup. Register on the website and verify your email, then sign in through the extension and allow access to the sync site. Generate a recovery key on the first device and store it separately. Use the same account and key on other devices. Resetting your password cannot recover the key.
-3. Enable Cloud sync, preview the changes and confirm your first merge. Sync covers the bookmarks bar and Other bookmarks. You can close the sync tab while your browser is running. The extension checks for missed changes when it reconnects after sleep or a network outage. You can also select “Check now”.
-4. When two devices add the same URL to the same folder, matching titles are paired automatically. If the names differ, choose one in the preview or skip the decision to keep both original names on their respective devices.
-
-The extension receives revision numbers over a WebSocket to BookmarkSync. The server sends a single keepalive character about every 20 seconds when idle. Devices encrypt bookmarks and transfer them separately. Turning off cloud sync or signing out closes the connection. See the [privacy policy](PRIVACY.md).
-
-**Cloud trial and pricing.** New users get a 15-day trial with 8 MiB of encrypted storage after email verification. Continued cloud sync requires a paid subscription. Contact the administrator for manual activation or purchase a redemption code. There is no automatic billing. Expiry leaves your local bookmarks and free Mac sync available.
-
-[Website](https://bookmarksync.vvanlab.com/) · [Downloads](https://bookmarksync.vvanlab.com/download) · [Help](https://bookmarksync.vvanlab.com/help) · [Account](https://bookmarksync.vvanlab.com/dashboard) · [Plans](https://bookmarksync.vvanlab.com/pricing)
-
-
-[Chrome Web Store](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) (Chinese) · [Privacy](PRIVACY.md)
+[Chrome Web Store](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page) · [中文](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) (Chinese) · [Privacy](PRIVACY.md)
 
 ---
 
-## Local Mac guide
+## Cloud setup
 
-The features, setup and build instructions below cover the local Mac version in this repository. For cloud features, use the help link above.
+Install the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page). New cloud accounts require extension version 1.2.0 or later. Version 1.0.2 supports local sync on Mac only. On Mac, turn off **Connect to Mac** in each browser profile for direct cloud sync. You can do this even if the extension says a local component is missing. This mode requires neither Safari nor Full Disk Access. To include Safari, the [companion app](https://bookmarksync.vvanlab.com/download) manages cloud sync through Safari. Connected browsers join via local sync. Enable local auto-sync for automatic forwarding, or disconnect the Mac link to use Chrome independently.
+
+When registration is open, [create an account](https://bookmarksync.vvanlab.com/register) and verify your email. Sign in on the first device with the recovery key field empty. Generate a key in the updated client, save it securely, enable cloud sync, then preview and confirm the first merge. Keep your existing recovery key when upgrading. An email password reset signs out all devices and cannot recover this key.
+
+The default trial starts after email verification and includes 8 MiB for 15 days. Migrated accounts get a 15-day transition. Continued cloud sync after the trial requires a paid subscription. There is no automatic billing. Expired accounts retain their encrypted data. Resume by redeeming a code in the [account center](https://bookmarksync.vvanlab.com/dashboard#subscription) or contacting the operator, then refresh your plan and re-enable sync. Offline sync stays free.
+
+Sign in on other devices using the same password and key. Deletions and conflicts need review. Sign out before switching accounts. See the [cloud guide](docs/CLOUD.md) (Chinese) and [privacy policy](PRIVACY.md).
+
+## Local features on Mac
 
 - **Two-way sync across every endpoint.** Safari is one endpoint; every browser profile with the extension installed is another. Change a bookmark anywhere and the rest follow.
 - **Per-endpoint settings:** enabled or not, and two-way / receive only / send only.
@@ -35,35 +29,24 @@ The features, setup and build instructions below cover the local Mac version in 
 - **English and Chinese**, following the system or set by hand.
 - **Clean uninstall:** the background service, every browser's connection file, sync state, backups, logs and preferences.
 
-> Tested on macOS 26.5 with Safari 26.5 and Chrome. Other Chromium browsers use the same extension APIs and should work, but have not been verified one by one.
+> Direct sync has been tested in Chrome and Edge on macOS and Windows. Compatibility with other Chromium browsers depends on their extension support.
 
 ## Install
 
-Requires macOS 14 or later.
+The official DMG requires an Apple silicon Mac running macOS 14 or later.
 
 ### 1. The app
 
-Download `BookmarkSync-x.y.z.dmg` from [Releases](https://github.com/davie-01/Safari2Chrome-BookmarkSync/releases) and drag BookmarkSync into Applications.
+Download the DMG from the [official website](https://bookmarksync.vvanlab.com/download), verify its SHA-256 digest and drag BookmarkSync into Applications. Export your bookmarks before upgrading and keep your recovery key safe.
 
-The build is not notarised by Apple, so macOS blocks the first launch ("Apple could not verify it is free of malware"). Two ways through:
+Apple has not notarised this build. If macOS cannot verify the developer, wait for a notarised build or review the source and build locally. Check Full Disk Access again after upgrading if Safari permissions change.
 
-- **System Settings:** dismiss the dialog, open **System Settings → Privacy & Security**, scroll to the "BookmarkSync was blocked" line and press **Open Anyway**, then confirm.
-- **One line in Terminal:**
-
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/BookmarkSync.app
-  ```
-
-  That clears the download quarantine flag and the app opens normally. Add `sudo` if it complains about permissions.
-
-> Before macOS 15 a right-click → Open was enough; Sequoia removed that shortcut, so use one of the two above.
-
-Or build it yourself:
+To build without replacing your installed copy, run the following commands.
 
 ```bash
 git clone https://github.com/davie-01/Safari2Chrome-BookmarkSync.git
-cd BookmarkSync
-scripts/build-app.sh        # builds, packages, installs into /Applications, registers the service
+cd Safari2Chrome-BookmarkSync
+scripts/build-app.sh --no-install
 ```
 
 ### 2. Full Disk Access
@@ -76,11 +59,11 @@ Since 1.0.0 the script installs into `/Applications`. A copy left in `~/Applicat
 
 ### 3. The browser extension
 
-The extension is on the Chrome Web Store: open **[BookmarkSync](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi)** and press **Add to Chrome**. Edge, Brave, Vivaldi, Arc and other Chromium browsers can install it from the same page (Edge first asks you to allow extensions from other stores).
+The extension is on the Chrome Web Store: open **[BookmarkSync](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page)** and press **Add to Chrome**. Edge, Brave, Vivaldi, Arc and other Chromium browsers can install it from the same page (Edge first asks you to allow extensions from other stores).
 
 Install it once per browser, and once per profile — each profile is its own endpoint.
 
-**Installing by hand** (if you can't reach the store, or want to work on the source): download `bookmarksync-extension-x.y.z.zip` from the release and unzip it, or use the `extension/` directory from this repository. Then, in the browser: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick that directory.
+**For development**, use a separate Chrome profile. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose the `extension/` directory in this repository.
 
 The extension ID is fixed (`eikjhejilbjkpaldcigpmeebhnpcgbmi`, the same as the Chrome Web Store version), so it survives reinstalls. Versions before 1.0.1 used `dllnilcheahcklaiheddleegbdalbcjn`; the app still lets that ID in, and reloading from a newer `extension/` switches to the new one.
 
@@ -118,7 +101,7 @@ Backups and logs are kept for 30 days by default, and the newest 10 backups what
 
 ## Questions
 
-**Does anything leave the Mac?** Local sync processes bookmarks on this Mac. If you enable cloud sync in a supported version and confirm the first merge, your device encrypts bookmarks and sends the latest encrypted snapshot to the service. Our [privacy policy](PRIVACY.md) explains account, subscription, storage and connection information.
+**Does anything leave the Mac?** Local mode needs no account. Cloud mode sends encrypted bookmarks to the configured server. See [Privacy](PRIVACY.md).
 
 **What if a browser is closed?** Its changes are picked up the next time it opens; Safari can be read and written at any time. With background sync on, syncing continues with every browser closed.
 
@@ -156,7 +139,7 @@ BookmarkSync/
 │   │   ├── i18n.js           Language switching and lookups
 │   │   └── en.json           Chinese source strings → English (the app reads this file too)
 │   ├── icons/
-│   └── test/                 56 tests: engine, multi-endpoint, URL, UI logic, fuzz and stress
+│   └── test/                 Tests: engine, multi-endpoint, URL, UI logic, fuzz and stress
 ├── native/                   The Swift side
 │   ├── Package.swift         Three targets: SafariBookmarks, AgentCore, the app and the CLI
 │   ├── Resources/            The bundled engine.js and the app icon
@@ -185,9 +168,9 @@ BookmarkSync/
 ## Development
 
 ```bash
-cd extension && node --test test/*.test.js   # sync engine and UI logic
-cd native && swift test                      # Safari read/write, fidelity, engine host
-node extension/build-engine.mjs              # rebuild the bundle after changing extension/engine/**
+node --test extension/test/*.test.js   # sync engine and UI logic
+(cd native && swift test)                      # Safari read/write, fidelity, engine host
+(cd extension && npm install --no-package-lock && npm run bundle)  # Rebuild after engine changes
 scripts/build-app.sh                         # package and install
 scripts/build-app.sh --no-install --test       # test the size-optimized Release build and package without installing
 scripts/package.sh                           # create the DMG, extension ZIPs and checksums in dist/

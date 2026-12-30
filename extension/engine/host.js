@@ -4,6 +4,9 @@
 // and calls BMS.handle(method, paramsJSON) -> Promise<json string>.
 
 import { Coordinator, DEFAULT_SETTINGS } from './coordinator.js';
+import { CloudWork } from './cloud-work.js';
+import { Cloud } from './cloud.js';
+import { newSafariUUID } from './util.js';
 import { canonicalize } from './url.js';
 
 if (typeof globalThis.structuredClone !== 'function') {
@@ -45,7 +48,37 @@ const coordinator = new Coordinator({
   },
 });
 
+// Cloud and local writes share the same exclusion flag and Safari executor.
+// A second pairing against Safari keeps local sync independent of network availability.
+const cloud = new Cloud({
+  lock: coordinator, idGen: newSafariUUID, device: 'mac',
+  load: () => native('cloud.load'),
+  save: profile => native('cloud.save', { profile }),
+  generate: () => native('cloud.generate'),
+  importKey: key => native('cloud.importKey', { key }),
+  encrypt: ({ key }, value, context) => native('cloud.encrypt', { key, value, context }),
+  decrypt: ({ key }, blob, context) => native('cloud.decrypt', { key, blob, context }),
+  request: ({ origin, token }, path, data, known) => native('cloud.request', { origin, token, path, data, known }),
+  read: () => native('endpoint.read', { id: 'safari' }),
+  apply: async (ops, local) => native('endpoint.apply', { id: 'safari', ops, cloudSource:true, opts: {
+    expectedFingerprint: local.fingerprint,
+    allowWhileSafariRunning: (await coordinator.settings()).safariWhileRunning !== false,
+  } }),
+});
+
+const work = new CloudWork(cloud, {
+  load: () => native('kv.get', { key:'cloudWork' }),
+  save: value => native('kv.set', { key:'cloudWork', value }),
+  arm: due => native('wake.arm', { due }),
+});
 const handlers = {
+  cloud: p => p.action === 'check' ? work.signal('check').then(() => ({})) : cloud.handle(p),
+  wake: p => {
+    if (p.action === 'flush') return work.flush();
+    if (p.action === 'reset') return work.reset();
+    if (p.action === 'restore') return work.restore();
+    return work.signal(p.action, p);
+  },
   ping: async () => ({ pong: true }),
   clearHistory: async () => { await coordinator.deps.kv.set('history', []); return { ok: true }; },
   settings: () => coordinator.settings(),

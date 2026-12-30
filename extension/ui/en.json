@@ -1,4 +1,7 @@
 {
+  "本机同步已关闭": "Local sync off",
+  "云端": "Cloud",
+  "同一网址，名称不同": "Same URL, different names",
  " · 不可用：{list}": " · unavailable: {list}",
  " · 备份 ": " · backup ",
  " · 大范围重排，需确认": " · large re-sort, needs confirmation",

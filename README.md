@@ -1,30 +1,27 @@
 # BookmarkSync
 
-在 Mac 上免费同步 Safari 和 Chrome 书签，或在 Windows 与 Mac 之间使用端到端加密的云同步。本机同步无需账号，云同步默认关闭。
+BookmarkSync 支持 Mac 本机离线同步和可选的跨设备端到端加密同步。Mac 和 Windows 上的 Chrome 或 Edge 都可以只安装扩展，直接同步到云端。同步 Safari 才需要 Mac 配套应用。云端默认关闭。
 
-**先检查扩展版本。** 如果商店提供的是 1.0.2，请使用下方的 Mac 本机指南。以下云端直连说明适用于 1.3.1，实际可用版本以商店为准。
+**1.3.1 扩展** 在 Chrome 和 Edge 中直连本站。首次合并后，显示「后台已连接」就可以关闭同步页。浏览器运行时仍能接收更新，掉线后会在重连时补齐。空闲时服务器约每 20 秒发一个保活字符，扩展不会定时查询书签。Safari 由 1.3.1 Mac 后台独立接收变化，沿用无应用心跳的连接。旧客户端按各自版本运行，公开版本以商店和下载页为准。
 
-## 只用 Chrome 或 Edge
-
-1. 在 Windows 上直接使用扩展。在 Mac 上关闭「连接 Mac 后台」即可独立使用扩展。两种情况都无需安装配套应用。
-2. 先导出书签备份。在官网注册并验证邮箱，再从扩展登录并允许访问同步站点。在第一台设备生成恢复密钥并单独保存。其他设备使用同一账号和密钥。重置密码无法找回密钥。
-3. 开启「云端同步」，预览差异并确认首次合并。同步范围为书签栏和其他书签。浏览器运行期间，即使关掉同步页，也能接收其他设备的变更。断网或休眠后，重新连接时会检查遗漏的版本。也可点「检查更新」。
-4. 两台设备在同一文件夹收藏同一网址，名称相同会自动配对。名称不同时可在预览中选择一个名称，暂不处理会保留各自的原名。
-
-扩展直接连接 BookmarkSync，通过 WebSocket 接收版本号。空闲时服务器约每 20 秒发一个保活字符。书签由设备加密后另行传输。关闭云同步或退出账号即断开连接。详见[隐私政策](PRIVACY.md)。
-
-**云端试用和付费。** 新用户验证邮箱后可试用 15 天，包含 8 MiB 加密存储。到期后继续云同步需要有效的付费订阅，可联系管理员线下开通或购买兑换码。服务不会自动扣费。试用到期不影响本地书签或免费的 Mac 本机同步。
-
-[官网](https://bookmarksync.vvanlab.com/) · [下载与安装](https://bookmarksync.vvanlab.com/download) · [使用指南](https://bookmarksync.vvanlab.com/help) · [用户中心](https://bookmarksync.vvanlab.com/dashboard) · [云端套餐](https://bookmarksync.vvanlab.com/pricing)
-
-
-[Chrome 应用商店](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi) · [English](README.en.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [隐私政策](PRIVACY.md)
+[官网](https://bookmarksync.vvanlab.com/) · [下载与安装](https://bookmarksync.vvanlab.com/download) · [用户中心](https://bookmarksync.vvanlab.com/dashboard) · [Chrome 应用商店](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page) · [English](README.en.md) · [架构说明](docs/ARCHITECTURE.md) · [版本记录](CHANGELOG.md) · [隐私政策](PRIVACY.md)
 
 ---
 
-## Mac 本机版使用指南
+## 先选择同步方式
 
-本页下方的安装、功能与构建说明对应仓库中的 Mac 本机版。需要使用云端功能时，请查看上方的使用指南。
+- **Mac 上只用 Chrome 或 Edge** 请先关掉扩展顶部的「连接 Mac 后台」。即使看到「需要先安装本机组件」，也可以这样切换到直连账号。每个浏览器配置各设置一次。
+- **Windows 和独立浏览器** 从 [Chrome 应用商店](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page) 安装扩展。新账号使用云同步需要扩展 1.2.0 或更高版本。若商店显示 1.0.2，该版本仅支持 Mac 本机同步。验证邮箱后在新版扩展登录，生成并另存恢复密钥，再开启云端同步、预览并确认合并。
+- **Mac 配套应用** 支持本机同步与 Safari 云端同步，二者可分别开关。连接后台的浏览器通过 Safari 加入云端，自动传递时还需开启本机自动同步。也可以断开本机连接，让 Chrome 独立直连。
+- **同步与隐私** 详见[跨设备使用与安全说明](docs/CLOUD.md)和[隐私政策](PRIVACY.md)。
+
+## 云端账号
+
+在[官网](https://bookmarksync.vvanlab.com/)注册的账号，使用相同用户名和密码登录 Mac 或 Chrome。首次登录新账号时密钥栏留空，按提示在客户端生成密钥并安全备份。网站和后台不能找回这把密钥。1.1.0 已初始化的账号继续使用原密钥。重置密码后所有设备需重新登录。
+
+验证邮箱后默认试用 15 天，老账号迁移后享有 15 天过渡期，均为 8 MiB。试用到期后继续云同步需要付费订阅。不会自动扣费，未续期时暂停云端读写，已存密文保留。可以在[订阅与兑换](https://bookmarksync.vvanlab.com/dashboard#subscription)使用兑换码或联系管理员开通，然后在客户端刷新套餐并开启同步。本机模式始终免费。
+
+## Mac 本机同步功能
 
 - **多端双向同步**：Safari 算一端，每个装了扩展的浏览器用户配置各算一端。任意一端改了书签，其余各端跟着变。
 - **每一端单独设置**：启用/停用、双向 / 只接收 / 只发送。
@@ -35,35 +32,24 @@
 - **中英文界面**，跟随系统或手动切换。
 - **干净卸载**：一键移除后台服务、各浏览器的连接配置、同步状态、备份、日志和偏好。
 
-> 实测环境：macOS 26.5 + Safari 26.5 + Chrome。其他 Chromium 浏览器用的是同一套扩展接口，理论上可用，但尚未逐一验证。
+> 跨设备直连已在 Mac 和 Windows 的 Chrome、Edge 中验证。其他 Chromium 浏览器的兼容性取决于其扩展支持。
 
-## 安装
+## Mac 本机安装
 
-需要 macOS 14 或更高版本。
+官网下载的安装包适用于 Apple 芯片的 Mac，需 macOS 14 或更高版本。
 
 ### 1. 装 App
 
-从 [Releases](https://github.com/davie-01/Safari2Chrome-BookmarkSync/releases) 下载 `BookmarkSync-x.y.z.dmg`，把 BookmarkSync 拖进「应用程序」。
+从[官网下载页](https://bookmarksync.vvanlab.com/download)获取与设备匹配的 DMG，核验 SHA-256 后，把 BookmarkSync 拖进「应用程序」。
 
-这个版本没有经过 Apple 公证，首次打开会被系统拦下（提示「无法验证是否包含恶意软件」）。放行方式二选一：
+该安装包尚未经过 Apple 公证。升级前请导出书签备份，保管好恢复密钥。若 macOS 无法验证开发者，可等待公证版本，或审阅源码后自行构建。升级后如遇 Safari 权限提示，请重新检查「完全磁盘访问权限」。
 
-- **系统设置**：点「完成」关掉提示 → 打开 **系统设置 → 隐私与安全性**，往下找到「已阻止使用 BookmarkSync」那一条 → 点 **仍要打开** → 再确认一次（可能需要输入密码）。
-- **终端一行命令**：
-
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/BookmarkSync.app
-  ```
-
-  去掉下载隔离标记后就能正常双击打开。如果提示权限不足，在前面加 `sudo`。
-
-> macOS 15 之前可以用「右键 → 打开」绕过，15 起 Apple 取消了这个入口，只能用上面两种方式。
-
-也可以从源码编译：
+从源码生成应用时，可先仅构建到 `build/`，保留现有安装。
 
 ```bash
 git clone https://github.com/davie-01/Safari2Chrome-BookmarkSync.git
-cd BookmarkSync
-scripts/build-app.sh        # 编译、打包、安装到 /Applications 并注册后台服务
+cd Safari2Chrome-BookmarkSync
+scripts/build-app.sh --no-install
 ```
 
 ### 2. 给「完全磁盘访问权限」
@@ -76,11 +62,11 @@ Safari 的书签文件受系统保护。打开 **系统设置 → 隐私与安�
 
 ### 3. 装浏览器扩展
 
-扩展已上架 Chrome 应用商店，打开 **[BookmarkSync](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi)**，点「添加至 Chrome」即可。Edge、Brave、Vivaldi、Arc 等 Chromium 浏览器也可以从这个页面安装（Edge 需要先按提示允许来自其他应用商店的扩展）。
+扩展已上架 Chrome 应用商店，打开 **[BookmarkSync](https://chromewebstore.google.com/detail/bookmarksync-%E2%80%94-%E4%B9%A6%E7%AD%BE%E6%9C%AC%E6%9C%BA%E5%90%8C%E6%AD%A5/eikjhejilbjkpaldcigpmeebhnpcgbmi?utm_source=ext_review_extensions_page)**，点「添加至 Chrome」即可。Edge、Brave、Vivaldi、Arc 等 Chromium 浏览器也可以从这个页面安装（Edge 需要先按提示允许来自其他应用商店的扩展）。
 
 多个浏览器就在每个浏览器里各装一次；同一浏览器的多个用户配置也各装一次，它们在 BookmarkSync 里是各自独立的端。
 
-**手动安装（打不开应用商店，或需要调试源码时）**：从 Release 下载 `bookmarksync-extension-x.y.z.zip` 解压，或直接用仓库里的 `extension/` 目录。浏览器地址栏打开 `chrome://extensions` → 打开右上角「开发者模式」→「加载已解压的扩展程序」→ 选择这个目录。
+**源码调试** 请使用独立的浏览器配置，在 `chrome://extensions` 启用开发者模式并加载仓库中的 `extension/` 目录。
 
 扩展 ID 是固定的（`eikjhejilbjkpaldcigpmeebhnpcgbmi`，和 Chrome 应用商店版本相同），换机器、重装都不变。1.0.1 之前的版本用的是 `dllnilcheahcklaiheddleegbdalbcjn`，App 仍然允许它连接；从新版本的 `extension/` 重新加载后，ID 会变成新的。
 
@@ -119,7 +105,7 @@ App 的「高级」页 →「卸载…」。它会移除后台服务注册、各
 ## 常见问题
 
 **书签会上传到哪里吗？**
-本机同步只在这台 Mac 上处理书签。在支持云同步的版本中选择云端同步并确认首次合并后，书签在设备端加密，服务器保存最新密文。账号、订阅、用量和连接信息由服务端按[隐私政策](PRIVACY.md)处理。
+仅本机模式不需要账号，也不上传书签。启用云端后，客户端加密书签并上传密文。详见 [隐私政策](PRIVACY.md)。
 
 **浏览器没开的时候呢？**
 它的改动会等它下次打开时补上；Safari 一侧随时可读写。常驻后台同步开着时，两个浏览器都没开也在运行。
@@ -161,7 +147,7 @@ BookmarkSync/
 │   │   ├── i18n.js           语言切换与文案查表
 │   │   └── en.json           中文原文 → 英文对照表（App 也读这一份）
 │   ├── icons/                扩展图标
-│   └── test/                 56 项测试：引擎、多端、URL、界面逻辑、随机与压力测试
+│   └── test/                 引擎、多端、URL、界面逻辑、随机与压力测试
 ├── native/                   Swift 部分
 │   ├── Package.swift         三个目标：SafariBookmarks、AgentCore、App 与 CLI
 │   ├── Resources/            engine.js 打包产物、App 图标
@@ -202,9 +188,9 @@ BookmarkSync/
 ## 开发
 
 ```bash
-cd extension && node --test test/*.test.js   # 同步引擎与界面逻辑的测试
-cd native && swift test                      # Safari 读写、保真、引擎宿主的测试
-node extension/build-engine.mjs              # 改了 extension/engine/** 之后重新打包
+node --test extension/test/*.test.js   # 同步引擎与界面逻辑的测试
+(cd native && swift test)                      # Safari 读写、保真、引擎宿主的测试
+(cd extension && npm install --no-package-lock && npm run bundle)  # 修改引擎后重新打包
 scripts/build-app.sh                         # 打包并安装
 scripts/build-app.sh --no-install --test       # 用 Release 体积优化配置测试、打包，不安装
 scripts/package.sh                           # 生成 DMG、扩展 ZIP 和校验和到 dist/

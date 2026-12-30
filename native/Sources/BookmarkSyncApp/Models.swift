@@ -4,6 +4,7 @@ import Foundation
 /// reads. Unknown keys stay in settings.json: the app always sends patches, never the whole
 /// object. App-only preferences (menu bar icon) live in UserDefaults instead.
 struct EngineSettings: Codable, Equatable {
+    var localEnabled: Bool?
     var autoSync = false
     var autoDelay = 5
     var syncOrder = true

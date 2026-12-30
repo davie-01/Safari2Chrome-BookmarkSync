@@ -1,6 +1,8 @@
 # 架构说明
 
-BookmarkSync 由三个部分组成：一个 macOS App（里面同时是后台服务）、一个浏览器扩展、一段两边共用的同步引擎。
+云端协议、加密边界和各端分工见[跨设备同步](CLOUD.md)。1.3.1 的通知、持久化待办、故障恢复与限制见[按变化同步](CLOUD-NOTIFICATIONS.md)。以下说明本机路径。
+
+本机模式由三个部分组成：一个 macOS App（里面同时是后台服务）、一个浏览器扩展、一段两边共用的同步引擎。
 
 ```
 BookmarkSync.app
@@ -25,7 +27,7 @@ BookmarkSync.app
 ## 为什么这样分
 
 - **引擎放在后台服务里**：浏览器没开时也能同步，多个浏览器可以同时作为同步端。
-- **扩展只做执行器**：Chromium 的书签只能通过 `chrome.bookmarks` 修改，所以写入必须发生在扩展里。扩展响应后台服务的 RPC（`read` / `apply` / `ping`），并上报书签变化。
+- **连接 Mac 时扩展作为执行器**：Chromium 的书签只能通过 `chrome.bookmarks` 修改，所以写入必须发生在扩展里。扩展响应后台服务的 RPC（`read` / `apply` / `ping`），并上报书签变化。
 - **native host 不直接读 Safari 文件**：浏览器启动的子进程在 macOS 的 TCC 里归属浏览器，拿不到授予 BookmarkSync.app 的完全磁盘访问权限，所以它只做中继。
 - **引擎是纯 JavaScript**：在 App 里用 JavaScriptCore 运行，在测试里用 Node 运行，同一份代码，能做完整的模拟测试和随机测试。
 
@@ -40,7 +42,7 @@ BookmarkSync.app
 
 ## 差异与计划
 
-差异（`engine/diff.js`）：重新识别（id 变了时只在证据唯一时重绑）→ 配对（同文件夹内按类型+标题+URL，再按 URL）→ 分类为 `modify` / `conflict` / `create` / `delete` / `deleteConflict` / `order`，并标注改动来自哪一端。一端有 ≥30% 已映射节点消失时给出警告。
+差异（`engine/diff.js`）：重新识别（id 变了时只在证据唯一时重绑）→ 配对（同文件夹内按类型+标题+URL，再按两端各有唯一候选的 URL。异名交由用户确认，不覆盖现有副本）→ 分类为 `modify` / `conflict` / `create` / `delete` / `deleteConflict` / `order`，并标注改动来自哪一端。一端有 ≥30% 已映射节点消失时给出警告。
 
 计划（`engine/plan.js`）：转成每端的 `create / update / move / remove`，顺序是 创建 → 移动 → 修改 → 删除 → 排序，并在内存模拟器里逐条验证。创建按源树的前序排列。删除前检查子树，不能安置的子节点会拒绝这次删除。
 

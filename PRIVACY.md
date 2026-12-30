@@ -26,7 +26,7 @@
 
 bookmarks 用于读取书签、监听更改并执行合并。nativeMessaging 用于与 Mac 配套应用通信。storage 用于在当前配置中保存标识、选项、预览及直连模式最近一次写入前的备份。alarms 支持本机组件重连。1.2.0 用它定时检查云端，1.3.0 起仅为未完成的同步和故障恢复安排一次性唤醒。直连登录时申请的可选站点权限仅限 https://bookmarksync.vvanlab.com/*。扩展不向网页注入脚本，不加载远程可执行代码。
 
-1.3.0 端在完成首次合并后，可由 Mac 后台或打开的扩展同步页建立到本站的加密连接。服务器按设备会话记录接收端，发送当前版本号和变化提示。关闭云同步会断开连接。待发提示在交付后移除，超过 15 分钟即失效。设备仍需单独登录验证才能获取加密书签。
+完成首次合并后，1.3.0 和 1.3.1 的 Mac 后台可通过独立的加密连接接收 Safari 更新，无应用层心跳。1.3.0 的扩展同步页打开时也可使用这一连接。服务器按设备会话记录接收端，发送当前版本号和变化提示。关闭云同步会断开连接。待发提示在交付后移除，超过 15 分钟即失效。设备仍需单独登录验证才能获取加密书签。
 
 1.3.1 直连模式下，Chrome 或 Edge 在完成首次合并后通过后台 WebSocket 连接本站，关闭同步页后仍可接收更新。扩展经 HTTPS 申请一张一次性短效连接票据。本站发送版本号和变化提示，空闲时约每 20 秒发一个保活字符。提示不含书签、账号名、登录令牌或恢复密钥。连接会产生时间、IP 地址和流量等网络信息。扩展无需系统通知权限，不使用 Google 或其他第三方推送服务。关闭云同步或退出账号后断开连接。
 
@@ -74,7 +74,7 @@ The service records plans, trial or subscription dates, redemption or invitation
 
 The bookmarks permission reads bookmarks, detects changes and applies merges. nativeMessaging connects to the Mac application. The storage permission keeps profile identifiers, settings, preview data and the latest pre-write backup for direct sync. The alarms permission supports local reconnects. Version 1.2.0 schedules periodic cloud checks. Starting with 1.3.0, one-time alarms handle pending changes and recovery. Direct sign-in requests optional host access only to https://bookmarksync.vvanlab.com/*. The extension does not inject scripts into websites or load remote executable code.
 
-After the initial merge, a 1.3.0 Mac agent or an open extension sync page can hold an encrypted connection to BookmarkSync. The service ties the receiver to a device session and sends revision numbers when the connection opens or a change occurs. Pausing cloud sync closes the connection. Queued hints are removed on delivery and expire after 15 minutes. Fetching encrypted bookmarks still requires separate authentication.
+After the initial merge, the Mac agent in versions 1.3.0 and 1.3.1 can receive Safari updates over a separate encrypted connection without application heartbeats. An open extension sync page in version 1.3.0 can also use this channel. The service ties the receiver to a device session and sends revision numbers when the connection opens or a change occurs. Pausing cloud sync closes the connection. Queued hints are removed on delivery and expire after 15 minutes. Fetching encrypted bookmarks still requires separate authentication.
 
 After the first merge in direct mode, version 1.3.1 of the Chrome or Edge extension connects to BookmarkSync over a background WebSocket. Updates can arrive with the sync tab closed. The extension requests a short-lived, single-use connection ticket over HTTPS. The server sends revision numbers, change hints and, during idle periods, a keepalive character about every 20 seconds. Hints contain no bookmarks, usernames, sign-in tokens or recovery keys. Connections generate network information such as timing, IP address and traffic volume. The extension uses neither system notification permissions nor Google or other third-party push services. Pausing cloud sync or signing out closes the connection.
 

@@ -1,3 +1,4 @@
+import { mountCloud } from './cloud.js';
 import { t, useLang, translateDom, locale, currentLang } from './i18n.js';
 // Diff preview / selection UI for the multi-endpoint engine. Talks to a backend through
 // `call(type, payload)` (chrome.runtime in the extension; the App provides the same
@@ -70,13 +71,19 @@ async function call(type, payload = {}) {
 
 // ---- status / setup ---------------------------------------------------------
 
+let cloudView, statusRequest = 0;
 async function loadStatus() {
+  const request = ++statusRequest;
+  let status;
   try {
-    ui.status = await call('status');
+    status = await call('status');
   } catch (e) {
-    ui.status = { agentError: { code: 'error', message: e.message } };
+    status = { agentError: { code: 'error', message: e.message } };
   }
+  if (request !== statusRequest) return;
+  ui.status = status;
   renderStatus();
+  cloudView?.updateHost(status);
 }
 
 function chip(text, cls, title) {
@@ -88,6 +95,16 @@ function renderStatus() {
   const chips = $('#chips');
   chips.replaceChildren();
   const setup = $('#setup');
+  const localOff = st.standalone || st.settings?.localEnabled === false;
+  for (const id of ['#btn-history', '#btn-scan', '#btn-settings']) $(id).hidden = !!st.standalone;
+  if (localOff) {
+    setup.hidden = true;
+    $('#btn-scan').disabled = true;
+    const browser = st.standalone ? (/Edg\//.test(navigator.userAgent) ? 'Edge' : 'Chrome') : 'Safari';
+    $('#sub').textContent = browser + ' ↔ ' + t('云端');
+    if (!st.standalone) chips.append(chip(t('本机同步已关闭'), 'warn'));
+    return;
+  }
   if (st.agentError || !st.agent) {
     chips.append(chip(t('后台服务未连接'), 'bad', st.agentError?.message));
     setup.hidden = false;
@@ -297,7 +314,7 @@ function tagFor(it) {
     case 'modify': return t('{ep} 修改', { ep: c });
     case 'delete': return it.deletedOn === 'c' ? t('{ep} 删除了', { ep: c }) : t('{o}已删除', { o: OTHERS });
     case 'deleteConflict': return it.deletedOn === 'c' ? t('{ep} 删除了 · {other} 有改动', { ep: c, other: nameS(it) }) : t('{other} 删除了 · {ep} 有改动', { other: nameS(it), ep: c });
-    case 'conflict': return it.firstSync ? t('首次同步：{ep} 与{o}不一致', { ep: c, o: OTHERS }) : t('{other} 和 {ep} 都改了', { other: nameS(it), ep: c });
+    case 'conflict': return it.duplicateTitle ? t('同一网址，名称不同') : it.firstSync ? t('首次同步：{ep} 与{o}不一致', { ep: c, o: OTHERS }) : t('{other} 和 {ep} 都改了', { other: nameS(it), ep: c });
     case 'order': {
       const who = it.changedBy === 'c' ? t('{ep} 调整了顺序', { ep: c }) : it.changedBy === 'both' ? t('{ep} 和{o}都调整了顺序', { ep: c, o: OTHERS }) : t('{ep} 与{o}顺序不同', { ep: c, o: OTHERS });
       return who + (it.suspicious ? t(' · 大范围重排，需确认') : '');
@@ -843,6 +860,8 @@ for (const b of document.querySelectorAll('[data-bulk]')) {
 }
 
 backend.onEvent((m) => {
+  if (m.event === 'cloud.changed') cloudView?.refresh();
+  if (m.event === 'agent.disconnected' && !ui.status?.agent) return;
   if (['safari.running', 'agent.connected', 'agent.disconnected', 'endpoints.changed', 'settings.changed', 'pending'].includes(m.event)) loadStatus();
   if (m.event === 'autoRun' && m.result && !m.result.skipped) loadStatus();
   if (m.event === 'changed' && ui.scan) {
@@ -859,5 +878,7 @@ backend.onEvent((m) => {
   await useLang(setting);
   buildLabels();
   translateDom();
-  loadStatus();
+  await loadStatus();
+  cloudView = await mountCloud({ call, h, loadStatus });
+  if (ui.status) cloudView?.updateHost(ui.status);
 })();
